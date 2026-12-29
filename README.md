@@ -2,7 +2,7 @@
 
 Adds TV channels and apps to the source list of a TV in Home Assistant. Pick a channel or YouTube right in the TV tile, including in the iPhone Home app.
 
-[Tiếng Việt](README.vi.md)
+**🇻🇳 Tiếng Việt:** Thêm kênh truyền hình và app vào danh sách nguồn (source) của TV trong Home Assistant. Chọn VTV1 hay YouTube ngay trong ô TV, kể cả trên app Nhà của iPhone. → **[Xem hướng dẫn đầy đủ bằng tiếng Việt](README.vi.md)**
 
 > **About this project:** I am a hobbyist and I don't know how to code. The ideas come from needs in my own home, and all of the code was written by [Claude](https://claude.ai) (Anthropic's AI). Please keep that in mind when you use it. Bug reports, suggestions and code fixes are very welcome.
 
