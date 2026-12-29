@@ -16,6 +16,7 @@ Adds TV channels and apps to the source list of a TV in Home Assistant. Pick a c
 - Works while the TV is off: turns it on, waits, then opens the channel
 - Picking another source or turning the TV off cancels the one in progress
 - Keeps the TV's own HDMI inputs
+- The iPhone Home app lists sources in the order you entered them
 
 Finding channels and apps works with Sony TVs (Sony Bravia TV integration). Other TVs work with typed entries if their integration can open apps with `play_media`.
 

@@ -16,6 +16,7 @@ Thêm kênh truyền hình và app vào danh sách nguồn (source) của TV tro
 - TV đang tắt vẫn chọn được: tự bật TV, chờ, rồi mới mở kênh
 - Chọn kênh khác hoặc tắt TV giữa chừng thì bỏ lượt đang chạy
 - Giữ được các đầu vào HDMI sẵn có
+- App Nhà của iPhone hiện nguồn đúng thứ tự bạn khai báo
 
 Danh sách tự tìm hoạt động với TV Sony (tích hợp Sony Bravia TV). TV khác vẫn dùng được bằng cách gõ tay, nếu tích hợp của TV hỗ trợ mở app bằng `play_media`.
 

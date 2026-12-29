@@ -55,7 +55,12 @@ def tv(hass, state="on", **attrs):
     hass.states.async_set(
         TV,
         state,
-        {"supported_features": FEATURES, "source_list": ["HDMI 1", "HDMI 2"], **attrs},
+        {
+            "supported_features": FEATURES,
+            "source_list": ["HDMI 1", "HDMI 2"],
+            "device_class": "tv",
+            **attrs,
+        },
     )
 
 
@@ -291,26 +296,46 @@ async def test_cannot_pick_itself(hass, waits, log):
     assert flow["errors"] == {"tv": "own_tv"}
 
 
-async def test_homekit_lists_sources(hass, waits, log):
-    """HomeKit phải thấy đủ kênh/app và chọn được, kể cả khi TV đang tắt."""
+async def homekit_tv(hass, entity_id):
+    """Dựng phụ kiện TV đúng cách HomeKit của HA vẫn làm."""
+    from homeassistant.components.homekit.accessories import get_accessory
     from homeassistant.components.homekit.iidmanager import AccessoryIIDStorage
-    from homeassistant.components.homekit.type_media_players import TelevisionMediaPlayer
-    from unittest.mock import MagicMock
-
-    tv(hass, "off")
-    await setup(hass)
     from pyhap.loader import get_loader
+    from unittest.mock import MagicMock
 
     storage = AccessoryIIDStorage(hass, "test")
     await storage.async_initialize()
     driver = MagicMock(loop=hass.loop, loader=get_loader(), iid_storage=storage)
-    acc = TelevisionMediaPlayer(hass, driver, "TV", E, 1, {})
+    return get_accessory(hass, driver, hass.states.get(entity_id), 1, {"name": "TV"})
+
+
+def display_order(acc):
+    return [
+        c.get_value() for c in acc.serv_tv.characteristics if c.display_name == "DisplayOrder"
+    ]
+
+
+async def test_homekit_lists_sources_in_order(hass, waits, log):
+    """HomeKit phải thấy đủ kênh/app theo đúng thứ tự và chọn được, kể cả khi TV tắt."""
+    import base64
+
+    hass.config.components.add("homekit")
+    tv(hass, "off")
+    await setup(hass)
+    acc = await homekit_tv(hass, E)
     assert acc.sources == ["VTV1", "VTV12", "HTV", "YouTube", "HDMI 1", "HDMI 2"]
+    order = base64.b64decode(display_order(acc)[0])
+    assert order == b"\x00\x00".join(bytes([1, 1, i]) for i in range(6))
+    acc.to_HAP()  # gửi được cho iPhone, không lỗi mã hóa
+
     acc.set_input_source(0)
     for _ in range(50):
         await _sleep(0)
     await hass.async_block_till_done()
     assert log[-1] == ("send_command", "Num1")
+
+    # TV khác không bị đụng tới
+    assert display_order(await homekit_tv(hass, TV)) == []
 
 
 async def test_volume(hass, waits, log):
