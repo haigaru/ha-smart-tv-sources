@@ -7,13 +7,11 @@ from homeassistant.components.media_player import (
     MediaPlayerEntity,
     MediaPlayerEntityFeature as F,
 )
-from homeassistant.core import State
 from homeassistant.helpers import entity_registry as er
 from homeassistant.setup import async_setup_component
 from pytest_homeassistant_custom_component.common import (
     MockConfigEntry,
     async_mock_service,
-    mock_restore_cache_with_extra_data,
 )
 
 from custom_components.smart_tv_sources.const import DEFAULTS, DOMAIN
@@ -198,13 +196,14 @@ async def test_failure_clears_source(hass, waits):
     assert hass.states.get(E).attributes.get("source") is None
 
 
-async def test_remembers_inputs_after_restart(hass, waits, log):
-    mock_restore_cache_with_extra_data(
-        hass, [(State(E, "off"), {"inputs": ["HDMI 1"], "features": FEATURES})]
-    )
+async def test_remembers_inputs_after_reload(hass, waits, log):
+    tv(hass)
+    entry = await setup(hass)
+    assert await hass.config_entries.async_unload(entry.entry_id)
     hass.states.async_set(TV, "off", {"source_list": [], "supported_features": FEATURES})
-    await setup(hass)
-    assert hass.states.get(E).attributes["source_list"][-1] == "HDMI 1"
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    assert hass.states.get(E).attributes["source_list"][-2:] == ["HDMI 1", "HDMI 2"]
     hass.states.async_set(TV, "unavailable")
     await hass.async_block_till_done()
     assert hass.states.get(E).state == "unavailable"

@@ -60,7 +60,8 @@ FORWARDED = (
     | Feature.PREVIOUS_TRACK
     | Feature.PLAY_MEDIA
 )
-NOT_ON = (MediaPlayerState.OFF, MediaPlayerState.STANDBY, STATE_UNAVAILABLE, STATE_UNKNOWN)
+# Ghi bằng chữ: HA 2026.12 đã bỏ MediaPlayerState.STANDBY
+NOT_ON = ("off", "standby", STATE_UNAVAILABLE, STATE_UNKNOWN)
 ON_TIMEOUT = 20  # giây chờ TV báo đã bật
 POLL = 2  # giây giữa hai lần hỏi lại trạng thái TV
 KEY_GAP = 0.4  # giây giữa hai phím
