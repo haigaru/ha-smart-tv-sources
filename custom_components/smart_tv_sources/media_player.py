@@ -20,6 +20,7 @@ from homeassistant.components.media_player import (
 )
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import (
+    ATTR_ASSUMED_STATE,
     ATTR_ENTITY_ID,
     ATTR_SUPPORTED_FEATURES,
     STATE_UNAVAILABLE,
@@ -159,6 +160,11 @@ class SmartTV(RestoreEntity, MediaPlayerEntity):
     def available(self) -> bool:
         state = self.hass.states.get(self._tv)
         return state is not None and state.state != STATE_UNAVAILABLE
+
+    @property
+    def assumed_state(self) -> bool:
+        # Có cờ này thì giao diện HA vẫn hiện âm lượng khi TV báo đang tắt.
+        return bool(self._attribute(ATTR_ASSUMED_STATE))
 
     @property
     def state(self) -> MediaPlayerState | None:

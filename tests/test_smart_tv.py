@@ -308,3 +308,16 @@ async def test_homekit_lists_sources(hass, waits, log):
         await _sleep(0)
     await hass.async_block_till_done()
     assert log[-1] == ("send_command", "Num1")
+
+
+async def test_volume(hass, waits, log):
+    """Âm lượng chuyển sang TV thật; cờ assumed_state giữ thanh âm lượng khi TV tắt."""
+    tv(hass, "off", assumed_state=True)
+    await setup(hass)
+    s = hass.states.get(E)
+    assert s.attributes["assumed_state"] is True
+    assert F(s.attributes["supported_features"]) & F.VOLUME_SET
+    await hass.services.async_call(
+        "media_player", "volume_set", {"entity_id": E, "volume_level": 0.3}, blocking=True
+    )
+    assert log == [("volume_set", None)]
