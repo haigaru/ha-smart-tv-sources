@@ -19,6 +19,16 @@ Thêm kênh truyền hình và app vào danh sách nguồn (source) của TV tro
 
 Danh sách tự tìm hoạt động với TV Sony (tích hợp Sony Bravia TV). TV khác vẫn dùng được bằng cách gõ tay, nếu tích hợp của TV hỗ trợ mở app bằng `play_media`.
 
+## Hình ảnh
+
+<table>
+<tr><th>Bước 1: chọn TV</th><th>Bước 2: kênh và app</th></tr>
+<tr>
+<td valign="top"><img src="https://raw.githubusercontent.com/haigaru/ha-smart-tv-sources/main/images/setup-1-tv.png" alt="Bước 1: chọn TV" width="320"></td>
+<td valign="top"><img src="https://raw.githubusercontent.com/haigaru/ha-smart-tv-sources/main/images/setup-2-sources.png" alt="Bước 2: kênh và app" width="320"></td>
+</tr>
+</table>
+
 ## Yêu cầu
 
 Home Assistant 2026.10 trở lên, và TV đã có sẵn thực thể `media_player`. Kênh bấm bằng phím số cần thêm thực thể `remote`.

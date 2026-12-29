@@ -19,6 +19,16 @@ Adds TV channels and apps to the source list of a TV in Home Assistant. Pick a c
 
 Finding channels and apps works with Sony TVs (Sony Bravia TV integration). Other TVs work with typed entries if their integration can open apps with `play_media`.
 
+## Screenshots
+
+<table>
+<tr><th>Step 1: select the TV</th><th>Step 2: channels and apps</th></tr>
+<tr>
+<td valign="top"><img src="https://raw.githubusercontent.com/haigaru/ha-smart-tv-sources/main/images/setup-1-tv.png" alt="Step 1: select the TV" width="320"></td>
+<td valign="top"><img src="https://raw.githubusercontent.com/haigaru/ha-smart-tv-sources/main/images/setup-2-sources.png" alt="Step 2: channels and apps" width="320"></td>
+</tr>
+</table>
+
 ## Requirements
 
 Home Assistant 2026.10 or later and a TV that already has a `media_player` entity. Channels tuned with number keys also need a `remote` entity.
