@@ -24,7 +24,7 @@
           "keep_inputs": "Giữ các đầu vào sẵn có của TV (HDMI...)"
         },
         "data_description": {
-          "channels": "Mỗi dòng một kênh: Tên = số kênh. Ví dụ: VTV1 = 1. Có thể ghi tên phím, cách nhau bằng dấu phẩy.",
+          "channels": "Mỗi dòng một kênh: Tên = số kênh trong app xem truyền hình. Ví dụ: VTV1 = 1. Có thể ghi tên phím, cách nhau bằng dấu phẩy.",
           "apps": "Mỗi dòng một app: Tên = mã app. Ví dụ: YouTube = YouTube.",
           "found_channels": "Mở thẳng kênh, không cần bấm phím số."
         },
@@ -38,7 +38,7 @@
               "app_wait_cold": "Chờ app truyền hình mở khi TV vừa bật"
             },
             "data_description": {
-              "tuner_app": "Mở trước khi bấm số kênh. Mặc định là của TV Sony. Bỏ trống nếu TV của bạn không cần."
+              "tuner_app": "Mở trước khi bấm số kênh. Mặc định là TiviMate trên TV Sony. Dùng app khác thì thay mã, không cần mở app thì bỏ trống."
             }
           }
         }
@@ -70,7 +70,7 @@
         },
         "data_description": {
           "remote": "Chỉ cần khi có kênh phải bấm phím số.",
-          "channels": "Mỗi dòng một kênh: Tên = số kênh. Ví dụ: VTV1 = 1. Có thể ghi tên phím, cách nhau bằng dấu phẩy.",
+          "channels": "Mỗi dòng một kênh: Tên = số kênh trong app xem truyền hình. Ví dụ: VTV1 = 1. Có thể ghi tên phím, cách nhau bằng dấu phẩy.",
           "apps": "Mỗi dòng một app: Tên = mã app. Ví dụ: YouTube = YouTube.",
           "found_channels": "Mở thẳng kênh, không cần bấm phím số."
         },
@@ -84,7 +84,7 @@
               "app_wait_cold": "Chờ app truyền hình mở khi TV vừa bật"
             },
             "data_description": {
-              "tuner_app": "Mở trước khi bấm số kênh. Mặc định là của TV Sony. Bỏ trống nếu TV của bạn không cần."
+              "tuner_app": "Mở trước khi bấm số kênh. Mặc định là TiviMate trên TV Sony. Dùng app khác thì thay mã, không cần mở app thì bỏ trống."
             }
           }
         }

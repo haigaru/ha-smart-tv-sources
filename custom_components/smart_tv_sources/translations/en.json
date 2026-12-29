@@ -24,7 +24,7 @@
           "keep_inputs": "Keep the TV's own inputs (HDMI...)"
         },
         "data_description": {
-          "channels": "One per line: Name = channel number. Example: VTV1 = 1. Key names separated by commas also work.",
+          "channels": "One per line: Name = channel number in the live TV app. Example: VTV1 = 1. Key names separated by commas also work.",
           "apps": "One per line: Name = app ID. Example: YouTube = YouTube.",
           "found_channels": "Opened directly, without number keys."
         },
@@ -38,7 +38,7 @@
               "app_wait_cold": "Wait for the live TV app when the TV was off"
             },
             "data_description": {
-              "tuner_app": "Opened before the number keys are sent. The default is for Sony TVs. Leave empty if your TV does not need it."
+              "tuner_app": "Opened before the number keys are sent. The default is TiviMate on a Sony TV. Enter another app ID if you use a different app, or leave empty to skip this."
             }
           }
         }
@@ -70,7 +70,7 @@
         },
         "data_description": {
           "remote": "Only needed for channels that are tuned with number keys.",
-          "channels": "One per line: Name = channel number. Example: VTV1 = 1. Key names separated by commas also work.",
+          "channels": "One per line: Name = channel number in the live TV app. Example: VTV1 = 1. Key names separated by commas also work.",
           "apps": "One per line: Name = app ID. Example: YouTube = YouTube.",
           "found_channels": "Opened directly, without number keys."
         },
@@ -84,7 +84,7 @@
               "app_wait_cold": "Wait for the live TV app when the TV was off"
             },
             "data_description": {
-              "tuner_app": "Opened before the number keys are sent. The default is for Sony TVs. Leave empty if your TV does not need it."
+              "tuner_app": "Opened before the number keys are sent. The default is TiviMate on a Sony TV. Enter another app ID if you use a different app, or leave empty to skip this."
             }
           }
         }

@@ -16,7 +16,7 @@ DEFAULTS = {
     CONF_CHANNELS: "",
     CONF_APPS: "",
     CONF_KEEP_INPUTS: True,
-    # App xem truyền hình của TV Sony
+    # TiviMate, viết theo kiểu mã app của TV Sony (com.sony.dtv.<gói>.<activity>)
     CONF_TUNER_APP: "com.sony.dtv.ar.tvplayer.tv.ar.tvplayer.tv.ui.MainActivity",
     CONF_ON_WAIT: 3,
     CONF_APP_WAIT: 5,

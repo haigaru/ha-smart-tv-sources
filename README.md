@@ -40,6 +40,8 @@ VTV1 = 1
 VTV12 = 12
 ```
 
+The number is the channel number in your live TV app. By default **TiviMate** on a Sony TV is opened before the number is sent; change the app ID under **Advanced** if you use another app.
+
 ## HomeKit
 
 Expose the virtual TV instead of the real one, in `accessory` mode. HomeKit accepts about 90 sources. If the Home app does not pick up a changed list, remove the TV from the Home app and add it again.
