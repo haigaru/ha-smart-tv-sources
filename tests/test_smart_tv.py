@@ -325,14 +325,23 @@ async def test_homekit_lists_sources_in_order(hass, waits, log):
     acc = await homekit_tv(hass, E)
     assert acc.sources == ["VTV1", "VTV12", "HTV", "YouTube", "HDMI 1", "HDMI 2"]
     order = base64.b64decode(display_order(acc)[0])
-    assert order == b"\x00\x00".join(bytes([1, 1, i]) for i in range(6))
+    assert order == b"\x00\x00".join(bytes([1, 1, i]) for i in range(1, 7))
+    ids = {
+        s.get_characteristic("ConfiguredName").value: s.get_characteristic("Identifier").value
+        for s in acc.services
+        if s.display_name == "InputSource"
+    }
+    assert ids == {name: i for i, name in enumerate(acc.sources, start=1)}
+    assert acc.char_input_source.value == 0
     acc.to_HAP()  # gửi được cho iPhone, không lỗi mã hóa
 
-    acc.set_input_source(0)
+    acc.set_input_source(1)
     for _ in range(50):
         await _sleep(0)
     await hass.async_block_till_done()
     assert log[-1] == ("send_command", "Num1")
+    acc.async_update_state(hass.states.get(E))
+    assert acc.char_input_source.value == 1
 
     # TV khác không bị đụng tới
     assert display_order(await homekit_tv(hass, TV)) == []
