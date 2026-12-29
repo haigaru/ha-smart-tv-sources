@@ -38,13 +38,16 @@ def _enable(enable_custom_integrations): ...
 def waits():
     """Bỏ thời gian chờ thật, ghi lại số giây."""
     done = []
+    now = [1000.0]
 
     async def fake(seconds):
         if seconds:  # HA cũng dùng sleep(0)
-            done.append(seconds)
+            done.append(round(seconds, 3))
+            now[0] += seconds
         await _sleep(0)
 
-    with patch("custom_components.smart_tv_sources.media_player.asyncio.sleep", fake):
+    base = "custom_components.smart_tv_sources.media_player."
+    with patch(base + "asyncio.sleep", fake), patch(base + "monotonic", lambda: now[0]):
         yield done
 
 
@@ -321,3 +324,42 @@ async def test_volume(hass, waits, log):
         "media_player", "volume_set", {"entity_id": E, "volume_level": 0.3}, blocking=True
     )
     assert log == [("volume_set", None)]
+
+
+async def test_tuner_already_open_only_sends_number(hass, waits, log):
+    tv(hass)
+    await setup(hass, apps=f"YouTube = com.sony.dtv.yt.Main\nTiviMate = {TUNER}")
+    await pick(hass, "VTV1")
+    log.clear(), waits.clear()
+    await pick(hass, "VTV12")
+    assert log == [("send_command", "Num1"), ("send_command", "Num2")]
+    assert waits == [0.4]
+
+    await pick(hass, "YouTube")  # rời app truyền hình thì phải mở lại
+    log.clear()
+    await pick(hass, "VTV1")
+    assert log == [("play_media", TUNER), ("send_command", "Num1")]
+
+    await pick(hass, "YouTube")
+    await pick(hass, "TiviMate")  # mở app từ danh sách cũng được tính
+    log.clear(), waits.clear()
+    await pick(hass, "VTV1")
+    assert log == [("send_command", "Num1")]
+    assert waits == [5]
+
+    tv(hass, "off")  # tắt rồi bật lại thì mở lại từ đầu
+    await hass.async_block_till_done()
+    tv(hass)
+    await hass.async_block_till_done()
+    log.clear()
+    await pick(hass, "VTV1")
+    assert log[0] == ("play_media", TUNER)
+
+
+async def test_quick_channel_change_opens_tuner_once(hass, waits, log):
+    tv(hass)
+    await setup(hass)
+    await asyncio.gather(pick(hass, "VTV1"), pick(hass, "VTV12"))
+    assert log.count(("play_media", TUNER)) == 1
+    assert log[-2:] == [("send_command", "Num1"), ("send_command", "Num2")]
+    assert len(log) == 3

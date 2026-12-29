@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+from time import monotonic
 from typing import Any
 
 from homeassistant.components.media_player import (
@@ -105,6 +106,9 @@ class SmartTV(RestoreEntity, MediaPlayerEntity):
         self._inputs: list[str] = []
         self._features = FORWARDED
         self._selected: str | None = None
+        # Thời điểm app truyền hình sẵn sàng nhận phím; None là chưa mở. Phần lớn TV
+        # không báo đang mở app nào, nên chỉ biết được những gì mở qua TV ảo.
+        self._tuner_ready: float | None = None
         self._run = 0
         self._busy = False
         self._attr_unique_id = entry.entry_id
@@ -143,6 +147,8 @@ class SmartTV(RestoreEntity, MediaPlayerEntity):
     def _tv_changed(self, event: Event[EventStateChangedData]) -> None:
         self._remember()
         old, new = event.data["old_state"], event.data["new_state"]
+        if new is None or new.state in NOT_ON:
+            self._tuner_ready = None
         if not self._busy and new is not None:
             if new.state == MediaPlayerState.OFF:
                 self._selected = None
@@ -150,6 +156,7 @@ class SmartTV(RestoreEntity, MediaPlayerEntity):
                 old is None or source != old.attributes.get(ATTR_INPUT_SOURCE)
             ):
                 self._selected = None  # có người đổi đầu vào bằng điều khiển
+                self._tuner_ready = None
         self.async_write_ha_state()
 
     def _attribute(self, name: str) -> Any:
@@ -222,27 +229,45 @@ class SmartTV(RestoreEntity, MediaPlayerEntity):
 
     async def _open(self, source: str, run: int) -> None:
         cold = await self._ensure_on(run)
-        if source in self._apps:
+        if source in self._channels and not is_address(self._channels[source]):
+            await self._open_tuner(cold, run)
+            await self._press(keys(self._channels[source]), run)
+            return
+        self._tuner_ready = None
+        if source in self._channels:
+            await self._play("channel", self._channels[source])
+        elif source in self._apps:
             await self._play("app", self._apps[source])
-        elif source not in self._channels:
-            await self._call("select_source", {ATTR_INPUT_SOURCE: source})
-        elif is_address(channel := self._channels[source]):
-            await self._play("channel", channel)
+            if self._apps[source] == self._opt[CONF_TUNER_APP]:
+                self._tuner_ready = monotonic() + self._tuner_wait(cold)
         else:
-            if tuner := self._opt[CONF_TUNER_APP]:
-                await self._play("app", tuner)
-                wait = CONF_APP_WAIT_COLD if cold else CONF_APP_WAIT
-                await self._sleep(self._opt[wait], run)
-            for index, key in enumerate(keys(channel)):
-                if index:
-                    await self._sleep(KEY_GAP, run)
-                await self.hass.services.async_call(
-                    "remote",
-                    "send_command",
-                    {ATTR_ENTITY_ID: self._opt[CONF_REMOTE], "command": [key]},
-                    blocking=True,
-                    context=self._context,
-                )
+            await self._call("select_source", {ATTR_INPUT_SOURCE: source})
+
+    def _tuner_wait(self, cold: bool) -> float:
+        return self._opt[CONF_APP_WAIT_COLD if cold else CONF_APP_WAIT]
+
+    async def _open_tuner(self, cold: bool, run: int) -> None:
+        """Mở app truyền hình; đang mở sẵn thì chỉ chờ nốt nếu nó chưa kịp lên."""
+        if not (tuner := self._opt[CONF_TUNER_APP]):
+            return
+        if cold or self._tuner_ready is None:
+            self._tuner_ready = None
+            await self._play("app", tuner)
+            self._tuner_ready = monotonic() + self._tuner_wait(cold)
+        if (left := self._tuner_ready - monotonic()) > 0:
+            await self._sleep(left, run)
+
+    async def _press(self, buttons: list[str], run: int) -> None:
+        for index, key in enumerate(buttons):
+            if index:
+                await self._sleep(KEY_GAP, run)
+            await self.hass.services.async_call(
+                "remote",
+                "send_command",
+                {ATTR_ENTITY_ID: self._opt[CONF_REMOTE], "command": [key]},
+                blocking=True,
+                context=self._context,
+            )
 
     async def _ensure_on(self, run: int) -> bool:
         """Bật TV nếu đang tắt. Trả về True nếu vừa phải bật."""
@@ -291,6 +316,7 @@ class SmartTV(RestoreEntity, MediaPlayerEntity):
         self._run += 1  # bỏ lượt chuyển kênh đang dở
         self._busy = False
         self._selected = None
+        self._tuner_ready = None
         self.async_write_ha_state()
         await self._call("turn_off")
 
@@ -324,4 +350,5 @@ class SmartTV(RestoreEntity, MediaPlayerEntity):
     async def async_play_media(
         self, media_type: str, media_id: str, **kwargs: Any
     ) -> None:
+        self._tuner_ready = None
         await self._play(media_type, media_id)

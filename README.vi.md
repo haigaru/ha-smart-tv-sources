@@ -52,6 +52,8 @@ VTV12 = 12
 
 Số kênh là số trong app xem truyền hình. Mặc định component mở **TiviMate** trên TV Sony rồi bấm số; dùng app khác thì đổi mã ở mục **Nâng cao**.
 
+App truyền hình đã mở qua TV ảo thì lần sau chỉ bấm số, không mở lại. TV không báo đang mở app nào, nên nếu bạn chuyển sang app khác bằng điều khiển thì chọn lại app truyền hình trong danh sách một lần.
+
 ## Dùng với HomeKit
 
 Khai báo TV ảo thay cho TV thật, ở chế độ `accessory`. HomeKit nhận tối đa khoảng 90 nguồn. Đổi danh sách mà app Nhà không cập nhật thì xóa TV khỏi app Nhà rồi thêm lại.
