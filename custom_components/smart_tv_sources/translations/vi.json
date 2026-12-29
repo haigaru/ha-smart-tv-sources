@@ -1,0 +1,100 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Thêm TV",
+        "description": "Bật TV trước khi tiếp tục để tự tìm được kênh và app.",
+        "data": {
+          "name": "Tên TV ảo",
+          "tv": "TV thật",
+          "remote": "Điều khiển (remote) của TV"
+        },
+        "data_description": {
+          "remote": "Chỉ cần khi có kênh phải bấm phím số."
+        }
+      },
+      "sources": {
+        "title": "Kênh và app",
+        "description": "Danh sách nguồn hiện theo đúng thứ tự: kênh, app, rồi đến đầu vào. Không thấy mục TV tìm thấy thì bật TV rồi mở lại trang này.",
+        "data": {
+          "channels": "Kênh",
+          "found_channels": "Thêm kênh TV tìm thấy",
+          "apps": "App",
+          "found_apps": "Thêm app TV tìm thấy",
+          "keep_inputs": "Giữ các đầu vào sẵn có của TV (HDMI...)"
+        },
+        "data_description": {
+          "channels": "Mỗi dòng một kênh: Tên = số kênh. Ví dụ: VTV1 = 1. Có thể ghi tên phím, cách nhau bằng dấu phẩy.",
+          "apps": "Mỗi dòng một app: Tên = mã app. Ví dụ: YouTube = YouTube.",
+          "found_channels": "Mở thẳng kênh, không cần bấm phím số."
+        },
+        "sections": {
+          "advanced": {
+            "name": "Nâng cao",
+            "data": {
+              "tuner_app": "App xem truyền hình",
+              "on_wait": "Chờ sau khi TV vừa bật",
+              "app_wait": "Chờ app truyền hình mở",
+              "app_wait_cold": "Chờ app truyền hình mở khi TV vừa bật"
+            },
+            "data_description": {
+              "tuner_app": "Mở trước khi bấm số kênh. Mặc định là của TV Sony. Bỏ trống nếu TV của bạn không cần."
+            }
+          }
+        }
+      }
+    },
+    "error": {
+      "bad_line": "Dòng này sai hoặc bị trùng tên: {line}",
+      "need_remote": "Có kênh phải bấm phím nên cần chọn điều khiển của TV.",
+      "empty": "Thêm ít nhất một kênh hoặc app.",
+      "own_tv": "Hãy chọn TV thật, không chọn TV ảo."
+    },
+    "abort": {
+      "already_configured": "TV này đã được thêm."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Kênh và app",
+        "description": "Danh sách nguồn hiện theo đúng thứ tự: kênh, app, rồi đến đầu vào. Không thấy mục TV tìm thấy thì bật TV rồi mở lại trang này.",
+        "data": {
+          "tv": "TV thật",
+          "remote": "Điều khiển (remote) của TV",
+          "channels": "Kênh",
+          "found_channels": "Thêm kênh TV tìm thấy",
+          "apps": "App",
+          "found_apps": "Thêm app TV tìm thấy",
+          "keep_inputs": "Giữ các đầu vào sẵn có của TV (HDMI...)"
+        },
+        "data_description": {
+          "remote": "Chỉ cần khi có kênh phải bấm phím số.",
+          "channels": "Mỗi dòng một kênh: Tên = số kênh. Ví dụ: VTV1 = 1. Có thể ghi tên phím, cách nhau bằng dấu phẩy.",
+          "apps": "Mỗi dòng một app: Tên = mã app. Ví dụ: YouTube = YouTube.",
+          "found_channels": "Mở thẳng kênh, không cần bấm phím số."
+        },
+        "sections": {
+          "advanced": {
+            "name": "Nâng cao",
+            "data": {
+              "tuner_app": "App xem truyền hình",
+              "on_wait": "Chờ sau khi TV vừa bật",
+              "app_wait": "Chờ app truyền hình mở",
+              "app_wait_cold": "Chờ app truyền hình mở khi TV vừa bật"
+            },
+            "data_description": {
+              "tuner_app": "Mở trước khi bấm số kênh. Mặc định là của TV Sony. Bỏ trống nếu TV của bạn không cần."
+            }
+          }
+        }
+      }
+    },
+    "error": {
+      "bad_line": "Dòng này sai hoặc bị trùng tên: {line}",
+      "need_remote": "Có kênh phải bấm phím nên cần chọn điều khiển của TV.",
+      "empty": "Thêm ít nhất một kênh hoặc app.",
+      "own_tv": "Hãy chọn TV thật, không chọn TV ảo."
+    }
+  }
+}

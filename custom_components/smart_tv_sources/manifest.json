@@ -1,0 +1,13 @@
+{
+  "domain": "smart_tv_sources",
+  "name": "Smart TV Sources",
+  "codeowners": ["@haigaru"],
+  "config_flow": true,
+  "dependencies": [],
+  "documentation": "https://github.com/haigaru/ha-smart-tv-sources",
+  "integration_type": "device",
+  "iot_class": "calculated",
+  "issue_tracker": "https://github.com/haigaru/ha-smart-tv-sources/issues",
+  "requirements": [],
+  "version": "1.0.0"
+}

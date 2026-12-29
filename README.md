@@ -1,0 +1,49 @@
+# Smart TV Sources
+
+Adds TV channels and apps to the source list of a TV in Home Assistant. Pick a channel or YouTube right in the TV tile, including in the iPhone Home app.
+
+[Tiếng Việt](README.vi.md)
+
+> **About this project:** I am a hobbyist and I don't know how to code. The ideas come from needs in my own home, and all of the code was written by [Claude](https://claude.ai) (Anthropic's AI). Please keep that in mind when you use it. Bug reports, suggestions and code fixes are very welcome.
+
+> **Beta:** passes its automated tests but has not yet had long-term use with a real TV.
+
+## Features
+
+- Creates a virtual TV; power, volume and playback go straight to the real one
+- Add **channels** by number, by key names, or from the list found on the TV
+- Add **apps** by app ID or from the list found on the TV
+- Works while the TV is off: turns it on, waits, then opens the channel
+- Picking another source or turning the TV off cancels the one in progress
+- Keeps the TV's own HDMI inputs
+
+Finding channels and apps works with Sony TVs (Sony Bravia TV integration). Other TVs work with typed entries if their integration can open apps with `play_media`.
+
+## Requirements
+
+Home Assistant 2026.10 or later and a TV that already has a `media_player` entity. Channels tuned with number keys also need a `remote` entity.
+
+## Installation
+
+**HACS:** ⋮ → Custom repositories → add `https://github.com/haigaru/ha-smart-tv-sources` as an **Integration** → download → restart Home Assistant.
+
+**Manual:** copy `custom_components/smart_tv_sources` into the `custom_components` folder of Home Assistant and restart.
+
+Turn the TV on, then go to **Settings → Devices & services → Add integration → Smart TV Sources**.
+
+## List format
+
+One entry per line, `Name = value`:
+
+```
+VTV1 = 1
+VTV12 = 12
+```
+
+## HomeKit
+
+Expose the virtual TV instead of the real one, in `accessory` mode. HomeKit accepts about 90 sources. If the Home app does not pick up a changed list, remove the TV from the Home app and add it again.
+
+## Limitations
+
+Most TVs do not report which app or channel is open. If you change channels with the TV remote, the virtual TV keeps showing the last one you picked.

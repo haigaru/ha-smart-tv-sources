@@ -1,0 +1,100 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Add a TV",
+        "description": "Turn the TV on first so its channels and apps can be found.",
+        "data": {
+          "name": "Name of the virtual TV",
+          "tv": "Real TV",
+          "remote": "TV remote"
+        },
+        "data_description": {
+          "remote": "Only needed for channels that are tuned with number keys."
+        }
+      },
+      "sources": {
+        "title": "Channels and apps",
+        "description": "Sources are listed in this order: channels, apps, then inputs. If nothing found on the TV is offered, turn the TV on and reopen this page.",
+        "data": {
+          "channels": "Channels",
+          "found_channels": "Add channels found on the TV",
+          "apps": "Apps",
+          "found_apps": "Add apps found on the TV",
+          "keep_inputs": "Keep the TV's own inputs (HDMI...)"
+        },
+        "data_description": {
+          "channels": "One per line: Name = channel number. Example: VTV1 = 1. Key names separated by commas also work.",
+          "apps": "One per line: Name = app ID. Example: YouTube = YouTube.",
+          "found_channels": "Opened directly, without number keys."
+        },
+        "sections": {
+          "advanced": {
+            "name": "Advanced",
+            "data": {
+              "tuner_app": "Live TV app",
+              "on_wait": "Wait after the TV turns on",
+              "app_wait": "Wait for the live TV app",
+              "app_wait_cold": "Wait for the live TV app when the TV was off"
+            },
+            "data_description": {
+              "tuner_app": "Opened before the number keys are sent. The default is for Sony TVs. Leave empty if your TV does not need it."
+            }
+          }
+        }
+      }
+    },
+    "error": {
+      "bad_line": "This line is invalid or its name is used twice: {line}",
+      "need_remote": "Some channels need number keys, so select the TV remote.",
+      "empty": "Add at least one channel or app.",
+      "own_tv": "Select the real TV, not a virtual one."
+    },
+    "abort": {
+      "already_configured": "This TV has already been added."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Channels and apps",
+        "description": "Sources are listed in this order: channels, apps, then inputs. If nothing found on the TV is offered, turn the TV on and reopen this page.",
+        "data": {
+          "tv": "Real TV",
+          "remote": "TV remote",
+          "channels": "Channels",
+          "found_channels": "Add channels found on the TV",
+          "apps": "Apps",
+          "found_apps": "Add apps found on the TV",
+          "keep_inputs": "Keep the TV's own inputs (HDMI...)"
+        },
+        "data_description": {
+          "remote": "Only needed for channels that are tuned with number keys.",
+          "channels": "One per line: Name = channel number. Example: VTV1 = 1. Key names separated by commas also work.",
+          "apps": "One per line: Name = app ID. Example: YouTube = YouTube.",
+          "found_channels": "Opened directly, without number keys."
+        },
+        "sections": {
+          "advanced": {
+            "name": "Advanced",
+            "data": {
+              "tuner_app": "Live TV app",
+              "on_wait": "Wait after the TV turns on",
+              "app_wait": "Wait for the live TV app",
+              "app_wait_cold": "Wait for the live TV app when the TV was off"
+            },
+            "data_description": {
+              "tuner_app": "Opened before the number keys are sent. The default is for Sony TVs. Leave empty if your TV does not need it."
+            }
+          }
+        }
+      }
+    },
+    "error": {
+      "bad_line": "This line is invalid or its name is used twice: {line}",
+      "need_remote": "Some channels need number keys, so select the TV remote.",
+      "empty": "Add at least one channel or app.",
+      "own_tv": "Select the real TV, not a virtual one."
+    }
+  }
+}

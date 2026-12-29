@@ -1,0 +1,49 @@
+# Smart TV Sources
+
+Thêm kênh truyền hình và app vào danh sách nguồn (source) của TV trong Home Assistant. Chọn VTV1 hay YouTube ngay trong ô TV, kể cả trên app Nhà của iPhone.
+
+[English](README.md)
+
+> **Về dự án này:** Mình là dân tay ngang, không biết code. Mình chỉ nêu ý tưởng từ nhu cầu ở nhà, còn toàn bộ code do [Claude](https://claude.ai) (AI của Anthropic) viết. Bạn dùng thì lưu ý điều này giúp mình. Rất mong được mọi người báo lỗi, góp ý và sửa code.
+
+> **Bản thử nghiệm:** đã qua test tự động, chưa chạy lâu dài với TV thật.
+
+## Tính năng
+
+- Tạo một TV ảo; bật/tắt, âm lượng và phát/dừng chuyển thẳng tới TV thật
+- Gắn **kênh** bằng số kênh, tên phím, hoặc chọn từ danh sách TV tìm thấy
+- Gắn **app** bằng mã app hoặc chọn từ danh sách TV tìm thấy
+- TV đang tắt vẫn chọn được: tự bật TV, chờ, rồi mới mở kênh
+- Chọn kênh khác hoặc tắt TV giữa chừng thì bỏ lượt đang chạy
+- Giữ được các đầu vào HDMI sẵn có
+
+Danh sách tự tìm hoạt động với TV Sony (tích hợp Sony Bravia TV). TV khác vẫn dùng được bằng cách gõ tay, nếu tích hợp của TV hỗ trợ mở app bằng `play_media`.
+
+## Yêu cầu
+
+Home Assistant 2026.10 trở lên, và TV đã có sẵn thực thể `media_player`. Kênh bấm bằng phím số cần thêm thực thể `remote`.
+
+## Cài đặt
+
+**HACS:** ⋮ → Custom repositories → thêm `https://github.com/haigaru/ha-smart-tv-sources`, loại **Integration** → tải về → khởi động lại Home Assistant.
+
+**Thủ công:** chép `custom_components/smart_tv_sources` vào thư mục `custom_components` của Home Assistant rồi khởi động lại.
+
+Bật TV, rồi vào **Cài đặt → Thiết bị & dịch vụ → Thêm tích hợp → Smart TV Sources**.
+
+## Cách ghi danh sách
+
+Mỗi dòng một mục, `Tên = giá trị`:
+
+```
+VTV1 = 1
+VTV12 = 12
+```
+
+## Dùng với HomeKit
+
+Khai báo TV ảo thay cho TV thật, ở chế độ `accessory`. HomeKit nhận tối đa khoảng 90 nguồn. Đổi danh sách mà app Nhà không cập nhật thì xóa TV khỏi app Nhà rồi thêm lại.
+
+## Giới hạn
+
+Phần lớn TV không báo đang mở app hay kênh nào. Đổi kênh bằng điều khiển thì TV ảo vẫn hiện kênh chọn lần cuối.

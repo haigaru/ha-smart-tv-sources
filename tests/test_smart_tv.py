@@ -1,0 +1,311 @@
+import asyncio
+from unittest.mock import patch
+
+import pytest
+from homeassistant.components.media_player import (
+    BrowseMedia,
+    MediaPlayerEntity,
+    MediaPlayerEntityFeature as F,
+)
+from homeassistant.core import State
+from homeassistant.helpers import entity_registry as er
+from homeassistant.setup import async_setup_component
+from pytest_homeassistant_custom_component.common import (
+    MockConfigEntry,
+    async_mock_service,
+    mock_restore_cache_with_extra_data,
+)
+
+from custom_components.smart_tv_sources.const import DEFAULTS, DOMAIN
+from custom_components.smart_tv_sources.sources import keys, parse
+
+TV, REMOTE, E = "media_player.tv", "remote.tv", "media_player.tv_bep"
+TUNER = DEFAULTS["tuner_app"]
+FEATURES = int(F.TURN_ON | F.TURN_OFF | F.VOLUME_SET | F.SELECT_SOURCE | F.PLAY_MEDIA)
+OPT = {
+    **DEFAULTS,
+    "tv": TV,
+    "remote": REMOTE,
+    "channels": "VTV1 = 1\nVTV12 = 12\nHTV = tv:dvbt?trip=1.2&srvName=HTV",
+    "apps": "YouTube = com.sony.dtv.yt.Main",
+}
+_sleep = asyncio.sleep
+
+
+@pytest.fixture(autouse=True)
+def _enable(enable_custom_integrations): ...
+
+
+@pytest.fixture
+def waits():
+    """Bỏ thời gian chờ thật, ghi lại số giây."""
+    done = []
+
+    async def fake(seconds):
+        if seconds:  # HA cũng dùng sleep(0)
+            done.append(seconds)
+        await _sleep(0)
+
+    with patch("custom_components.smart_tv_sources.media_player.asyncio.sleep", fake):
+        yield done
+
+
+def tv(hass, state="on", **attrs):
+    hass.states.async_set(
+        TV,
+        state,
+        {"supported_features": FEATURES, "source_list": ["HDMI 1", "HDMI 2"], **attrs},
+    )
+
+
+async def setup(hass, **options):
+    entry = MockConfigEntry(domain=DOMAIN, title="TV bếp", options={**OPT, **options})
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    return entry
+
+
+def record(hass):
+    """Ghi mọi lệnh tới TV thật và remote; turn_on làm TV bật."""
+    log = []
+    real = hass.services.async_call
+
+    async def call(domain, service, data=None, *args, **kwargs):
+        target = (data or {}).get("entity_id")
+        if target in (TV, REMOTE):
+            detail = data.get("media_content_id") or data.get("source")
+            log.append((service, data["command"][0] if "command" in data else detail))
+            if service == "turn_on":
+                tv(hass)
+            return None
+        return await real(domain, service, data, *args, **kwargs)
+
+    patcher = patch.object(type(hass.services), "async_call", side_effect=call)
+    patcher.start()
+    return log, patcher.stop
+
+
+@pytest.fixture
+def log(hass):
+    entries, stop = record(hass)
+    yield entries
+    stop()
+
+
+async def pick(hass, source, blocking=True):
+    await hass.services.async_call(
+        "media_player",
+        "select_source",
+        {"entity_id": E, "source": source},
+        blocking=blocking,
+    )
+
+
+def test_parse():
+    assert parse("A = tv:x?a=1\n\n B=2 ") == {"A": "tv:x?a=1", "B": "2"}
+    for bad in ("A", "= 1", "A =", "A=1\nA=2"):
+        with pytest.raises(ValueError):
+            parse(bad)
+    assert keys("12") == ["Num1", "Num2"]
+    assert keys("Num1, Enter") == ["Num1", "Enter"]
+
+
+async def test_sources_and_state(hass, waits, log):
+    tv(hass, source="HDMI 1", volume_level=0.2)
+    await setup(hass)
+    s = hass.states.get(E)
+    assert s.attributes["source_list"] == [
+        "VTV1", "VTV12", "HTV", "YouTube", "HDMI 1", "HDMI 2",
+    ]  # fmt: skip
+    assert s.state == "on"
+    assert s.attributes["source"] == "HDMI 1"
+    assert s.attributes["volume_level"] == 0.2
+    assert s.attributes["device_class"] == "tv"
+
+
+async def test_channel_when_on(hass, waits, log):
+    tv(hass, source="HDMI 1")
+    await setup(hass)
+    await pick(hass, "VTV12")
+    assert log == [("play_media", TUNER), ("send_command", "Num1"), ("send_command", "Num2")]
+    assert waits == [5, 0.4]
+    assert hass.states.get(E).attributes["source"] == "VTV12"
+    tv(hass)  # app truyền hình không báo source: vẫn giữ kênh đã chọn
+    await hass.async_block_till_done()
+    assert hass.states.get(E).attributes["source"] == "VTV12"
+    tv(hass, source="HDMI 2")  # đổi bằng điều khiển
+    await hass.async_block_till_done()
+    assert hass.states.get(E).attributes["source"] == "HDMI 2"
+
+
+async def test_channel_when_off(hass, waits, log):
+    tv(hass, "off")
+    await setup(hass)
+    await pick(hass, "VTV1")
+    assert log == [("turn_on", None), ("play_media", TUNER), ("send_command", "Num1")]
+    assert waits == [2, 3, 10]
+    assert hass.states.get(E).attributes["source"] == "VTV1"
+    tv(hass, "off")
+    await hass.async_block_till_done()
+    tv(hass)
+    await hass.async_block_till_done()
+    assert hass.states.get(E).attributes.get("source") is None
+
+
+async def test_address_app_and_input(hass, waits, log):
+    tv(hass)
+    await setup(hass)
+    for source in ("HTV", "YouTube", "HDMI 2"):
+        await pick(hass, source)
+    assert log == [
+        ("play_media", "tv:dvbt?trip=1.2&srvName=HTV"),
+        ("play_media", "com.sony.dtv.yt.Main"),
+        ("select_source", "HDMI 2"),
+    ]
+
+
+async def test_last_choice_wins(hass, waits, log):
+    tv(hass)
+    await setup(hass)
+    await asyncio.gather(pick(hass, "VTV1"), pick(hass, "YouTube"))
+    assert ("send_command", "Num1") not in log
+    assert hass.states.get(E).attributes["source"] == "YouTube"
+
+
+async def test_turn_off_cancels(hass, waits, log):
+    tv(hass)
+    await setup(hass)
+    await asyncio.gather(
+        pick(hass, "VTV1"),
+        hass.services.async_call("media_player", "turn_off", {"entity_id": E}, blocking=True),
+    )
+    assert log[-1][0] == "turn_off"
+    assert hass.states.get(E).attributes.get("source") is None
+
+
+async def test_failure_clears_source(hass, waits):
+    tv(hass)
+    await setup(hass)  # không có dịch vụ play_media nào nhận TV thật
+    with (
+        patch(
+            "custom_components.smart_tv_sources.media_player.SmartTV._play",
+            side_effect=RuntimeError,
+        ),
+        pytest.raises(RuntimeError),
+    ):
+        await pick(hass, "YouTube")
+    assert hass.states.get(E).attributes.get("source") is None
+
+
+async def test_remembers_inputs_after_restart(hass, waits, log):
+    mock_restore_cache_with_extra_data(
+        hass, [(State(E, "off"), {"inputs": ["HDMI 1"], "features": FEATURES})]
+    )
+    hass.states.async_set(TV, "off", {"source_list": [], "supported_features": FEATURES})
+    await setup(hass)
+    assert hass.states.get(E).attributes["source_list"][-1] == "HDMI 1"
+    hass.states.async_set(TV, "unavailable")
+    await hass.async_block_till_done()
+    assert hass.states.get(E).state == "unavailable"
+
+
+async def test_hide_inputs(hass, waits, log):
+    tv(hass)
+    await setup(hass, keep_inputs=False)
+    assert "HDMI 1" not in hass.states.get(E).attributes["source_list"]
+
+
+# --- Form ---
+
+ADV = {k: DEFAULTS[k] for k in ("tuner_app", "on_wait", "app_wait", "app_wait_cold")}
+
+
+class FakeTV(MediaPlayerEntity):
+    entity_id = TV
+    _attr_state = "on"
+    _attr_supported_features = F(FEATURES) | F.BROWSE_MEDIA
+
+    async def async_browse_media(self, media_content_type=None, media_content_id=None):
+        def node(title, mid, kind, children=None):
+            return BrowseMedia(
+                title=title, media_class="app", media_content_id=mid,
+                media_content_type=kind, can_play=True, can_expand=False, children=children,
+            )  # fmt: skip
+
+        if not media_content_id:
+            return node("TV", "", "", [node("Apps", "apps", "apps"), node("Ch", "channels", "channels")])
+        if media_content_id == "apps":
+            return node("Apps", "apps", "apps", [node("Netflix", "com.sony.dtv.nf.Main", "app")])
+        return node("Ch", "channels", "channels", [node("ANTV", "tv:dvbt?a=1", "channel")])
+
+
+async def test_flow_with_discovery(hass, waits):
+    assert await async_setup_component(hass, "media_player", {})
+    await hass.data["entity_components"]["media_player"].async_add_entities([FakeTV()])
+    flow = await hass.config_entries.flow.async_init(DOMAIN, context={"source": "user"})
+    flow = await hass.config_entries.flow.async_configure(
+        flow["flow_id"], {"name": "TV bếp", "tv": TV}
+    )
+    assert flow["step_id"] == "sources"
+    assert {"found_apps", "found_channels"} <= {str(k) for k in flow["data_schema"].schema}
+
+    async def submit(**data):
+        return await hass.config_entries.flow.async_configure(
+            flow["flow_id"], {"keep_inputs": True, "advanced": ADV, **data}
+        )
+
+    assert (await submit())["errors"] == {"base": "empty"}
+    assert (await submit(channels="VTV1"))["errors"] == {"channels": "bad_line"}
+    assert (await submit(channels="VTV1 = 1"))["errors"] == {"base": "need_remote"}
+    done = await submit(found_apps=["com.sony.dtv.nf.Main"], found_channels=["tv:dvbt?a=1"])
+    assert done["type"] == "create_entry"
+    options = done["options"]
+    assert options["apps"] == "Netflix = com.sony.dtv.nf.Main"
+    assert options["channels"] == "ANTV = tv:dvbt?a=1"
+    assert "found_apps" not in options
+    await hass.async_block_till_done()
+    assert hass.states.get(E).attributes["source_list"][:2] == ["ANTV", "Netflix"]
+
+    # Sửa: mục đã thêm không gợi ý lại, xóa trống được, đổi xong có hiệu lực ngay
+    form = await hass.config_entries.options.async_init(done["result"].entry_id)
+    assert "found_apps" not in {str(k) for k in form["data_schema"].schema}
+    form = await hass.config_entries.options.async_configure(
+        form["flow_id"],
+        {"tv": TV, "remote": REMOTE, "channels": "VTV1 = 1", "keep_inputs": True, "advanced": ADV},
+    )
+    assert form["type"] == "create_entry"
+    await hass.async_block_till_done()
+    assert hass.states.get(E).attributes["source_list"] == ["VTV1"]
+
+
+async def test_cannot_pick_itself(hass, waits, log):
+    tv(hass)
+    await setup(hass)
+    flow = await hass.config_entries.flow.async_init(DOMAIN, context={"source": "user"})
+    flow = await hass.config_entries.flow.async_configure(
+        flow["flow_id"], {"name": "x", "tv": E}
+    )
+    assert flow["errors"] == {"tv": "own_tv"}
+
+
+async def test_homekit_lists_sources(hass, waits, log):
+    """HomeKit phải thấy đủ kênh/app và chọn được, kể cả khi TV đang tắt."""
+    from homeassistant.components.homekit.iidmanager import AccessoryIIDStorage
+    from homeassistant.components.homekit.type_media_players import TelevisionMediaPlayer
+    from unittest.mock import MagicMock
+
+    tv(hass, "off")
+    await setup(hass)
+    from pyhap.loader import get_loader
+
+    storage = AccessoryIIDStorage(hass, "test")
+    await storage.async_initialize()
+    driver = MagicMock(loop=hass.loop, loader=get_loader(), iid_storage=storage)
+    acc = TelevisionMediaPlayer(hass, driver, "TV", E, 1, {})
+    assert acc.sources == ["VTV1", "VTV12", "HTV", "YouTube", "HDMI 1", "HDMI 2"]
+    acc.set_input_source(0)
+    for _ in range(50):
+        await _sleep(0)
+    await hass.async_block_till_done()
+    assert log[-1] == ("send_command", "Num1")
