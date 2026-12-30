@@ -29,3 +29,26 @@ jobs:
           python-version: "3.14"
       - run: pip install -r requirements_test.txt
       - run: pytest -q
+
+  # Tăng "version" trong manifest.json là tự có Release mới, để HACS hiện số phiên bản.
+  release:
+    needs: [hassfest, hacs, tests]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="v$(jq -er .version custom_components/*/manifest.json)"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            echo "$tag already released"
+            exit 0
+          fi
+          last=$(git describe --tags --abbrev=0 2>/dev/null || true)
+          git log --format='- %s' ${last:+$last..}HEAD |
+            gh release create "$tag" --target "$GITHUB_SHA" --title "$tag" --notes-file -
