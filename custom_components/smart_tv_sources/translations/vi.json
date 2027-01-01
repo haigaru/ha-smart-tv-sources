@@ -25,14 +25,16 @@
               "ir_code": "Mã nút nguồn",
               "learn": "Học mã nút nguồn từ điều khiển TV",
               "on_watts": "TV coi là bật khi trên",
-              "confirm_wait": "Chờ ổ cắm báo thay đổi"
+              "confirm_wait": "Chờ ổ cắm báo thay đổi",
+              "keep_box_on": "Chỉ tắt TV, để box chạy"
             },
             "data_description": {
               "power_sensor": "Ổ cắm chỉ cắm riêng TV, không cắm chung box. Component chỉ đọc số đo, không ngắt điện.",
               "ir_code": "Mã Broadlink (base64 hoặc hex). Chưa có thì bật mục học mã bên dưới.",
               "learn": "Bấm Gửi rồi bấm nút nguồn trên điều khiển TV. Xong sẽ quay lại trang này và mã tự điền vào ô.",
               "on_watts": "Đặt giữa mức lúc chờ và lúc đang xem.",
-              "confirm_wait": "Phải dài hơn thời gian ổ cắm báo số mới. Hết thời gian mà công suất chưa đổi thì phát lại một lần."
+              "confirm_wait": "Phải dài hơn thời gian ổ cắm báo số mới. Hết thời gian mà công suất chưa đổi thì phát lại một lần.",
+              "keep_box_on": "Nên bật nếu box rớt mạng khi ngủ. Tắt bằng điều khiển TV hoặc từ Home Assistant thì box chỉ tạm dừng video, nên lần sau bật TV là có hình. Tắt bằng điều khiển của box vẫn tắt cả hai."
             }
           }
         }
@@ -122,14 +124,16 @@
               "ir_code": "Mã nút nguồn",
               "learn": "Học mã nút nguồn từ điều khiển TV",
               "on_watts": "TV coi là bật khi trên",
-              "confirm_wait": "Chờ ổ cắm báo thay đổi"
+              "confirm_wait": "Chờ ổ cắm báo thay đổi",
+              "keep_box_on": "Chỉ tắt TV, để box chạy"
             },
             "data_description": {
               "power_sensor": "Ổ cắm chỉ cắm riêng TV, không cắm chung box. Component chỉ đọc số đo, không ngắt điện.",
               "ir_code": "Mã Broadlink (base64 hoặc hex). Chưa có thì bật mục học mã bên dưới.",
               "learn": "Bấm Gửi rồi bấm nút nguồn trên điều khiển TV. Xong sẽ quay lại trang này và mã tự điền vào ô.",
               "on_watts": "Đặt giữa mức lúc chờ và lúc đang xem.",
-              "confirm_wait": "Phải dài hơn thời gian ổ cắm báo số mới. Hết thời gian mà công suất chưa đổi thì phát lại một lần."
+              "confirm_wait": "Phải dài hơn thời gian ổ cắm báo số mới. Hết thời gian mà công suất chưa đổi thì phát lại một lần.",
+              "keep_box_on": "Nên bật nếu box rớt mạng khi ngủ. Tắt bằng điều khiển TV hoặc từ Home Assistant thì box chỉ tạm dừng video, nên lần sau bật TV là có hình. Tắt bằng điều khiển của box vẫn tắt cả hai."
             }
           },
           "advanced": {

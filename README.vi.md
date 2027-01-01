@@ -67,7 +67,8 @@ Dành cho TV bật/tắt bằng điều khiển hồng ngoại, có cắm Androi
 TV và box sẽ bật/tắt theo nhau, dùng điều khiển nào cũng được. Mã chỉ được phát khi hai bên lệch nhau nên TV không bị ngược, và được phát lại một lần nếu công suất không đổi.
 
 - Nên chọn ổ cắm báo thay đổi trong vài giây, và đặt thời gian chờ dài hơn mức đó.
-- Bật TV để box bật theo chỉ được khi Home Assistant còn kết nối với box lúc ngủ. Có box rớt mạng khi ngủ, lúc đó phải bật bằng điều khiển của box.
+- Bật TV để box bật theo chỉ được khi Home Assistant còn kết nối với box lúc ngủ. Có box rớt mạng khi ngủ; với loại này hãy bật **Chỉ tắt TV, để box chạy**: khi tắt bằng điều khiển TV hoặc từ Home Assistant, box chỉ tạm dừng.
+- Xem TV hết bao nhiêu W lúc chờ (có TV gần 20 W) rồi đặt ngưỡng cao hơn hẳn mức đó.
 
 ## Dùng với HomeKit
 

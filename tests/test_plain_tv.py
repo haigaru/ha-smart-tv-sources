@@ -65,6 +65,8 @@ class Room:
             return None
         if target == BOX:
             self.log.append(service)
+            if service.startswith("media_"):
+                return None
             self.box("on" if service == "turn_on" else "off")
             return None
         return await self.real(domain, service, data, *args, **kwargs)
@@ -229,6 +231,40 @@ async def test_turn_off_switches_both(hass, room):
     assert (room.tv, sorted(room.log), room.state()) == (False, ["ir", "turn_off"], "off")
 
 
+async def test_keep_box_running(hass, room):
+    """Tắt riêng TV thì box chỉ tạm dừng; điều khiển của box vẫn tắt cả hai."""
+    await setup(room, tv=True, box="on", keep_box_on=True)
+    room.press()
+    await room.later()
+    assert (room.log, hass.states.get(BOX).state) == (["media_pause"], "on")
+    room.press()
+    await room.later()
+    assert room.log == ["media_pause", "media_play"]
+    room.log.clear()
+    await service(room, "turn_off")
+    assert (room.tv, sorted(room.log), room.state()) == (False, ["ir", "media_pause"], "off")
+    await room.later()
+    room.log.clear()
+    await service(room, "turn_on")
+    assert (room.tv, sorted(room.log)) == (True, ["ir", "media_play"])
+    await room.later()
+    room.log.clear()
+    room.box("off")
+    await room.settle()
+    assert (room.tv, room.log) == (False, ["ir"])
+    await room.later()
+    room.box("on")
+    await room.settle()
+    assert (room.tv, room.log) == (True, ["ir", "ir"])
+
+
+async def test_keep_box_falls_back_without_reading(hass, room):
+    await setup(room, tv=True, box="on", keep_box_on=True)
+    hass.states.async_set(WATTS, "unavailable")
+    await service(room, "turn_off")
+    assert room.log == ["turn_off"]
+
+
 async def test_android_box_number_keys(hass, room):
     remote = er.async_get(hass).async_get_or_create("remote", "androidtv_remote", "x")
     await setup(
@@ -262,7 +298,7 @@ def test_normalize_code():
 
 
 def plain(**data):
-    return {"learn": False, "on_watts": 10, "confirm_wait": 15, **data}
+    return {"learn": False, "keep_box_on": False, "on_watts": 10, "confirm_wait": 15, **data}
 
 
 def suggested(form, key):

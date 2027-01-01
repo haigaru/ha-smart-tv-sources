@@ -310,7 +310,7 @@ async def test_cast_ignored_while_tv_off(hass, waits, log):
 # --- Form ---
 
 ADV = {k: DEFAULTS[k] for k in ("tuner_app", "on_wait", "app_wait", "app_wait_cold")}
-NO_PLAIN = {"learn": False, "on_watts": 10, "confirm_wait": 15}
+NO_PLAIN = {"learn": False, "keep_box_on": False, "on_watts": 10, "confirm_wait": 15}
 
 
 class FakeTV(MediaPlayerEntity):

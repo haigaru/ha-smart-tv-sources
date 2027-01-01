@@ -50,6 +50,7 @@ from .const import (
     CONF_APPS,
     CONF_CAST,
     CONF_CHANNELS,
+    CONF_KEEP_BOX,
     CONF_KEEP_INPUTS,
     CONF_ON_WAIT,
     CONF_POWER_SENSOR,
@@ -135,6 +136,7 @@ class SmartTV(RestoreEntity, MediaPlayerEntity):
         self._panel: Panel | None = None
         # Box hay rớt mạng khi ngủ, nên nhớ lần bật/tắt thật cuối cùng.
         self._box_on: bool | None = None
+        self._paused = False  # đã tạm dừng box lúc tắt riêng TV
         self._attr_unique_id = entry.entry_id
         self._attr_device_info = DeviceInfo(
             identifiers={(DOMAIN, entry.entry_id)}, name=entry.title
@@ -216,6 +218,7 @@ class SmartTV(RestoreEntity, MediaPlayerEntity):
             return
         known = self._box_on is not None
         self._box_on = on
+        self._paused = False
         # HA đang khởi động thì chỉ ghi nhận, tránh tự bật TV.
         if known and self.hass.state is CoreState.running:
             self._panel.request(on)
@@ -223,14 +226,29 @@ class SmartTV(RestoreEntity, MediaPlayerEntity):
     @callback
     def _panel_switched(self, on: bool) -> None:
         """Có người bật/tắt TV bằng điều khiển của TV."""
-        if self._box_state() != on:
-            self.hass.async_create_task(self._switch_box(on))
+        self.hass.async_create_task(self._switch_box(on))
 
     async def _switch_box(self, on: bool) -> None:
         try:
-            await self._call("turn_on" if on else "turn_off")
+            if not on and self._opt[CONF_KEEP_BOX]:
+                await self._pause_box()
+            elif self._box_state() != on:
+                await self._call("turn_on" if on else "turn_off")
+            elif on:
+                await self._resume_box()
         except HomeAssistantError as err:
-            _LOGGER.warning("Không bật/tắt được %s: %s", self._tv, err)
+            _LOGGER.warning("Không điều khiển được %s: %s", self._tv, err)
+
+    async def _pause_box(self) -> None:
+        """TV tắt mà box vẫn chạy: dừng video để nó không phát tiếp."""
+        if self._box_state():
+            self._paused = True
+            await self._call("media_pause")
+
+    async def _resume_box(self) -> None:
+        if self._paused:
+            self._paused = False
+            await self._call("media_play")
 
     @staticmethod
     def _app_of(state: State | None) -> str | None:
@@ -401,6 +419,7 @@ class SmartTV(RestoreEntity, MediaPlayerEntity):
         """Bật TV nếu đang tắt. Trả về True nếu vừa phải bật."""
         if self._panel:
             self._panel.request(True)
+            self._paused = False  # sắp mở nguồn khác, không cần phát tiếp
         if not self._is_off():
             return False
         await self._call("turn_on")
@@ -442,6 +461,9 @@ class SmartTV(RestoreEntity, MediaPlayerEntity):
     async def async_turn_on(self) -> None:
         if self._panel:
             self._panel.request(True)
+            if self._box_state():
+                await self._resume_box()
+                return
         await self._call("turn_on")
 
     async def async_turn_off(self) -> None:
@@ -452,6 +474,10 @@ class SmartTV(RestoreEntity, MediaPlayerEntity):
         self.async_write_ha_state()
         if self._panel:
             self._panel.request(False)
+            # Ổ cắm mất kết nối thì không tắt được TV, đành tắt box.
+            if self._opt[CONF_KEEP_BOX] and self._panel.is_on is not None:
+                await self._pause_box()
+                return
         await self._call("turn_off")
 
     async def async_set_volume_level(self, volume: float) -> None:

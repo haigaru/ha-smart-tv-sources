@@ -67,7 +67,8 @@ For a TV that is switched with an infrared remote and has an Android box connect
 The TV and the box then turn on and off together, whichever remote is used. The code is sent only when the two differ, so the TV does not end up reversed, and it is sent once more if the power does not change.
 
 - Choose a plug that reports changes within a few seconds, and set the wait longer than that.
-- Turning the box on from the TV only works if Home Assistant can still reach the box while it sleeps. Some boxes drop off the network; turn those on with the box remote.
+- Turning the box on from the TV only works if Home Assistant can still reach the box while it sleeps. Some boxes drop off the network. For those, turn on **Turn off only the TV, keep the box running**: the box is then only paused when you switch off with the TV remote or from Home Assistant.
+- Check the power the TV uses in standby, which can be close to 20 W, and set the threshold well above it.
 
 ## HomeKit
 

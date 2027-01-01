@@ -25,14 +25,16 @@
               "ir_code": "Power button code",
               "learn": "Learn the power button from the TV remote",
               "on_watts": "TV counts as on above",
-              "confirm_wait": "Wait for the plug to report a change"
+              "confirm_wait": "Wait for the plug to report a change",
+              "keep_box_on": "Turn off only the TV, keep the box running"
             },
             "data_description": {
               "power_sensor": "Plug in only the TV, not the box. The plug is only read, never switched.",
               "ir_code": "Broadlink code (base64 or hex). If you do not have one, turn on learning below.",
               "learn": "Submit, then press the power button on the TV remote. This page comes back with the code filled in.",
               "on_watts": "Choose a value between standby and normal use.",
-              "confirm_wait": "Must be longer than the plug takes to report. If the power has not changed by then, the code is sent once more."
+              "confirm_wait": "Must be longer than the plug takes to report. If the power has not changed by then, the code is sent once more.",
+              "keep_box_on": "Turn on if the box drops off the network while it sleeps. Switching off with the TV remote or from Home Assistant then only pauses the box, so the picture is back as soon as the TV is on. The box remote still turns both off."
             }
           }
         }
@@ -122,14 +124,16 @@
               "ir_code": "Power button code",
               "learn": "Learn the power button from the TV remote",
               "on_watts": "TV counts as on above",
-              "confirm_wait": "Wait for the plug to report a change"
+              "confirm_wait": "Wait for the plug to report a change",
+              "keep_box_on": "Turn off only the TV, keep the box running"
             },
             "data_description": {
               "power_sensor": "Plug in only the TV, not the box. The plug is only read, never switched.",
               "ir_code": "Broadlink code (base64 or hex). If you do not have one, turn on learning below.",
               "learn": "Submit, then press the power button on the TV remote. This page comes back with the code filled in.",
               "on_watts": "Choose a value between standby and normal use.",
-              "confirm_wait": "Must be longer than the plug takes to report. If the power has not changed by then, the code is sent once more."
+              "confirm_wait": "Must be longer than the plug takes to report. If the power has not changed by then, the code is sent once more.",
+              "keep_box_on": "Turn on if the box drops off the network while it sleeps. Switching off with the TV remote or from Home Assistant then only pauses the box, so the picture is back as soon as the TV is on. The box remote still turns both off."
             }
           },
           "advanced": {

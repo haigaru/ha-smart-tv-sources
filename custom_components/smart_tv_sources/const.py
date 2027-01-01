@@ -18,6 +18,7 @@ CONF_IR_REMOTE = "ir_remote"
 CONF_IR_CODE = "ir_code"
 CONF_ON_WATTS = "on_watts"
 CONF_CONFIRM_WAIT = "confirm_wait"
+CONF_KEEP_BOX = "keep_box_on"
 
 DEFAULTS = {
     CONF_CHANNELS: "",
@@ -30,4 +31,5 @@ DEFAULTS = {
     CONF_APP_WAIT_COLD: 10,
     CONF_ON_WATTS: 10,
     CONF_CONFIRM_WAIT: 30,
+    CONF_KEEP_BOX: False,
 }

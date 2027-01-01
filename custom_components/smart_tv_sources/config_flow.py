@@ -28,6 +28,7 @@ from .const import (
     CONF_CONFIRM_WAIT,
     CONF_IR_CODE,
     CONF_IR_REMOTE,
+    CONF_KEEP_BOX,
     CONF_KEEP_INPUTS,
     CONF_ON_WAIT,
     CONF_ON_WATTS,
@@ -130,6 +131,9 @@ def _plain_section(values: dict[str, Any]) -> section:
                 ),
                 optional(CONF_IR_CODE): sel.TextSelector(),
                 vol.Required(LEARN, default=False): sel.BooleanSelector(),
+                vol.Required(
+                    CONF_KEEP_BOX, default=values[CONF_KEEP_BOX]
+                ): sel.BooleanSelector(),
                 vol.Required(CONF_ON_WATTS, default=values[CONF_ON_WATTS]): _number(
                     1, 500, "W"
                 ),
