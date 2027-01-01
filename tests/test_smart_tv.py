@@ -223,6 +223,90 @@ async def test_hide_inputs(hass, waits, log):
     assert "HDMI 1" not in hass.states.get(E).attributes["source_list"]
 
 
+# --- Google Cast ---
+
+CAST = "media_player.cast"
+
+
+def cast(hass, app=None):
+    attrs = {"app_name": app} if app else {}
+    hass.states.async_set(CAST, "playing" if app else "off", attrs)
+
+
+def source(hass):
+    return hass.states.get(E).attributes.get("source")
+
+
+async def test_cast_shows_app_opened_with_remote(hass, waits, log):
+    tv(hass)
+    cast(hass)
+    await setup(hass, cast=CAST)
+    await pick(hass, "VTV1")
+    cast(hass, "youtube")  # khớp tên app, không phân biệt hoa thường
+    await hass.async_block_till_done()
+    assert source(hass) == "YouTube"
+    cast(hass, "Spotify")
+    await hass.async_block_till_done()
+    assert source(hass) == "Spotify"
+    cast(hass)
+    await hass.async_block_till_done()
+    assert source(hass) is None
+    log.clear()
+    await pick(hass, "VTV1")  # phải mở lại app truyền hình
+    assert log == [("play_media", TUNER), ("send_command", "Num1")]
+    assert source(hass) == "VTV1"
+
+
+async def test_cast_closing_keeps_chosen_channel(hass, waits, log):
+    tv(hass)
+    cast(hass, "YouTube")
+    await setup(hass, cast=CAST)
+    assert source(hass) == "YouTube"
+    task = hass.async_create_task(pick(hass, "VTV1"))
+    await _sleep(0)
+    cast(hass)
+    await task
+    await hass.async_block_till_done()
+    assert source(hass) == "VTV1"
+
+
+async def test_waits_for_previous_app_to_close(hass, waits, log):
+    """TV bật lên ngay ở YouTube và thoát chậm: phím chỉ bấm sau khi đã thoát 5 giây."""
+    tv(hass, "off")
+    cast(hass)
+    await setup(hass, cast=CAST)
+    with patch("custom_components.smart_tv_sources.media_player.LEAVE_POLL", 1):
+        cast(hass, "YouTube")
+        task = hass.async_create_task(pick(hass, "VTV1"))
+        while waits.count(1) < 3:
+            await _sleep(0)
+        assert ("send_command", "Num1") not in log
+        cast(hass)
+        await task
+    assert log[-1] == ("send_command", "Num1")
+    assert waits[:3] == [2, 3, 10]
+    assert waits[-1] >= 4
+
+
+async def test_stuck_cast_does_not_block(hass, waits, log):
+    tv(hass)
+    cast(hass, "YouTube")
+    await setup(hass, cast=CAST)
+    await pick(hass, "VTV1")
+    assert log[-1] == ("send_command", "Num1")
+    assert sum(waits) <= 26
+    assert source(hass) == "VTV1"
+
+
+async def test_cast_ignored_while_tv_off(hass, waits, log):
+    tv(hass, "off")
+    cast(hass)
+    await setup(hass, cast=CAST)
+    cast(hass, "YouTube")
+    await hass.async_block_till_done()
+    assert source(hass) is None
+
+
 # --- Form ---
 
 ADV = {k: DEFAULTS[k] for k in ("tuner_app", "on_wait", "app_wait", "app_wait_cold")}

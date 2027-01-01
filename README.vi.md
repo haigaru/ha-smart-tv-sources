@@ -62,3 +62,5 @@ Khai báo TV ảo thay cho TV thật, ở chế độ `accessory`. HomeKit nhậ
 ## Giới hạn
 
 Phần lớn TV không báo đang mở app hay kênh nào. Đổi kênh bằng điều khiển thì TV ảo vẫn hiện kênh chọn lần cuối.
+
+Nếu TV có thêm thực thể Google Cast trong Home Assistant, bạn chọn nó ở phần cấu hình. Khi đó, app có hỗ trợ Cast như YouTube sẽ hiện đúng kể cả khi mở bằng điều khiển, và số kênh chỉ được bấm sau khi app cũ đã đóng. Cast không biết app truyền hình đang ở kênh nào.

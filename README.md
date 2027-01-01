@@ -62,3 +62,5 @@ Expose the virtual TV instead of the real one, in `accessory` mode. HomeKit acce
 ## Limitations
 
 Most TVs do not report which app or channel is open. If you change channels with the TV remote, the virtual TV keeps showing the last one you picked.
+
+If the TV also has a Google Cast entity in Home Assistant, select it in the options. Apps that support Cast, such as YouTube, are then shown even when opened with the remote, and number keys are sent only after the previous app has closed. Cast cannot tell which channel the live TV app is on.

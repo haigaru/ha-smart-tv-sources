@@ -7,10 +7,12 @@
         "data": {
           "name": "Tên TV ảo",
           "tv": "TV thật",
-          "remote": "Điều khiển (remote) của TV"
+          "remote": "Điều khiển (remote) của TV",
+          "cast": "Google Cast của TV"
         },
         "data_description": {
-          "remote": "Chỉ cần khi có kênh phải bấm phím số."
+          "remote": "Chỉ cần khi có kênh phải bấm phím số.",
+          "cast": "Không bắt buộc. Giúp nhận ra app vừa mở bằng điều khiển (như YouTube), và chờ app cũ đóng hẳn rồi mới bấm số kênh."
         }
       },
       "sources": {
@@ -62,6 +64,7 @@
         "data": {
           "tv": "TV thật",
           "remote": "Điều khiển (remote) của TV",
+          "cast": "Google Cast của TV",
           "channels": "Kênh",
           "found_channels": "Thêm kênh TV tìm thấy",
           "apps": "App",
@@ -70,6 +73,7 @@
         },
         "data_description": {
           "remote": "Chỉ cần khi có kênh phải bấm phím số.",
+          "cast": "Không bắt buộc. Giúp nhận ra app vừa mở bằng điều khiển (như YouTube), và chờ app cũ đóng hẳn rồi mới bấm số kênh.",
           "channels": "Mỗi dòng một kênh: Tên = số kênh trong app xem truyền hình. Ví dụ: VTV1 = 1. Có thể ghi tên phím, cách nhau bằng dấu phẩy.",
           "apps": "Mỗi dòng một app: Tên = mã app. Ví dụ: YouTube = YouTube.",
           "found_channels": "Mở thẳng kênh, không cần bấm phím số."

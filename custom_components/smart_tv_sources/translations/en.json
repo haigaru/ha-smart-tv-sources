@@ -7,10 +7,12 @@
         "data": {
           "name": "Name of the virtual TV",
           "tv": "Real TV",
-          "remote": "TV remote"
+          "remote": "TV remote",
+          "cast": "The TV's Google Cast entity"
         },
         "data_description": {
-          "remote": "Only needed for channels that are tuned with number keys."
+          "remote": "Only needed for channels that are tuned with number keys.",
+          "cast": "Optional. Detects apps opened with the remote (such as YouTube), and waits until the previous app has closed before sending number keys."
         }
       },
       "sources": {
@@ -62,6 +64,7 @@
         "data": {
           "tv": "Real TV",
           "remote": "TV remote",
+          "cast": "The TV's Google Cast entity",
           "channels": "Channels",
           "found_channels": "Add channels found on the TV",
           "apps": "Apps",
@@ -70,6 +73,7 @@
         },
         "data_description": {
           "remote": "Only needed for channels that are tuned with number keys.",
+          "cast": "Optional. Detects apps opened with the remote (such as YouTube), and waits until the previous app has closed before sending number keys.",
           "channels": "One per line: Name = channel number in the live TV app. Example: VTV1 = 1. Key names separated by commas also work.",
           "apps": "One per line: Name = app ID. Example: YouTube = YouTube.",
           "found_channels": "Opened directly, without number keys."

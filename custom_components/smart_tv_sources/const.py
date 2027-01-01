@@ -4,6 +4,7 @@ DOMAIN = "smart_tv_sources"
 
 CONF_TV = "tv"
 CONF_REMOTE = "remote"
+CONF_CAST = "cast"
 CONF_CHANNELS = "channels"
 CONF_APPS = "apps"
 CONF_KEEP_INPUTS = "keep_inputs"

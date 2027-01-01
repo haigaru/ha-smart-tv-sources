@@ -27,7 +27,13 @@ from homeassistant.const import (
     STATE_UNAVAILABLE,
     STATE_UNKNOWN,
 )
-from homeassistant.core import Event, EventStateChangedData, HomeAssistant, callback
+from homeassistant.core import (
+    Event,
+    EventStateChangedData,
+    HomeAssistant,
+    State,
+    callback,
+)
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.entity_component import async_update_entity
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
@@ -38,6 +44,7 @@ from .const import (
     CONF_APP_WAIT,
     CONF_APP_WAIT_COLD,
     CONF_APPS,
+    CONF_CAST,
     CONF_CHANNELS,
     CONF_KEEP_INPUTS,
     CONF_ON_WAIT,
@@ -67,6 +74,8 @@ NOT_ON = ("off", "standby", STATE_UNAVAILABLE, STATE_UNKNOWN)
 ON_TIMEOUT = 20  # giây chờ TV báo đã bật
 POLL = 2  # giây giữa hai lần hỏi lại trạng thái TV
 KEY_GAP = 0.4  # giây giữa hai phím
+LEAVE_TIMEOUT = 20  # giây tối đa chờ app cũ đóng
+LEAVE_POLL = 0.5
 
 
 async def async_setup_entry(
@@ -109,6 +118,9 @@ class SmartTV(RestoreEntity, MediaPlayerEntity):
         # Thời điểm app truyền hình sẵn sàng nhận phím; None là chưa mở. Phần lớn TV
         # không báo đang mở app nào, nên chỉ biết được những gì mở qua TV ảo.
         self._tuner_ready: float | None = None
+        self._cast: str | None = self._opt.get(CONF_CAST)
+        self._cast_source = False  # nguồn đang hiện là do Cast báo
+        self._app_left: float | None = None  # lúc app cũ (theo Cast) vừa đóng
         self._run = 0
         self._busy = False
         self._attr_unique_id = entry.entry_id
@@ -128,6 +140,14 @@ class SmartTV(RestoreEntity, MediaPlayerEntity):
         self.async_on_remove(
             async_track_state_change_event(self.hass, self._tv, self._tv_changed)
         )
+        if self._cast:
+            self.async_on_remove(
+                async_track_state_change_event(
+                    self.hass, self._cast, self._cast_changed
+                )
+            )
+            if not self._is_off() and (app := self._cast_app()):
+                self._show_cast_app(app)
 
     async def async_will_remove_from_hass(self) -> None:
         self._run += 1  # dừng lượt chuyển kênh đang dở
@@ -157,6 +177,39 @@ class SmartTV(RestoreEntity, MediaPlayerEntity):
             ):
                 self._selected = None  # có người đổi đầu vào bằng điều khiển
                 self._tuner_ready = None
+        self.async_write_ha_state()
+
+    @staticmethod
+    def _app_of(state: State | None) -> str | None:
+        if state is None or state.state in NOT_ON:
+            return None
+        return state.attributes.get("app_name")
+
+    def _cast_app(self) -> str | None:
+        """App mà Cast báo đang mở; chỉ những app có hỗ trợ Cast, như YouTube."""
+        return self._app_of(self.hass.states.get(self._cast)) if self._cast else None
+
+    def _show_cast_app(self, app: str) -> None:
+        names = {name.casefold(): name for name in self._apps}
+        self._selected = names.get(app.casefold(), app)
+        self._cast_source = True
+        self._tuner_ready = None  # app truyền hình không còn ở trên cùng
+
+    @callback
+    def _cast_changed(self, event: Event[EventStateChangedData]) -> None:
+        old = self._app_of(event.data["old_state"])
+        new = self._app_of(event.data["new_state"])
+        if old == new:
+            return
+        if new is None:
+            self._app_left = monotonic()
+        if self._busy or self._is_off():
+            return
+        if new:
+            self._show_cast_app(new)
+        elif self._cast_source:
+            self._selected = None  # đã thoát app, không biết TV đang mở gì
+            self._cast_source = False
         self.async_write_ha_state()
 
     def _attribute(self, name: str) -> Any:
@@ -212,6 +265,7 @@ class SmartTV(RestoreEntity, MediaPlayerEntity):
         self._run += 1
         run = self._run
         self._busy = True
+        self._cast_source = False
         self._selected = source if source in self._custom else None
         self.async_write_ha_state()
         try:
@@ -256,6 +310,14 @@ class SmartTV(RestoreEntity, MediaPlayerEntity):
             self._tuner_ready = monotonic() + self._tuner_wait(cold)
         if (left := self._tuner_ready - monotonic()) > 0:
             await self._sleep(left, run)
+        # App cũ đóng chậm thì app truyền hình lên muộn, bấm phím lúc này sẽ mất.
+        deadline = monotonic() + LEAVE_TIMEOUT
+        while self._cast_app() and monotonic() < deadline:
+            await self._sleep(LEAVE_POLL, run)
+        if self._app_left is not None:
+            ready = self._app_left + self._opt[CONF_APP_WAIT]
+            if (left := ready - monotonic()) > 0:
+                await self._sleep(left, run)
 
     async def _press(self, buttons: list[str], run: int) -> None:
         for index, key in enumerate(buttons):

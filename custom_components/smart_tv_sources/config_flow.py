@@ -22,6 +22,7 @@ from .const import (
     CONF_APP_WAIT,
     CONF_APP_WAIT_COLD,
     CONF_APPS,
+    CONF_CAST,
     CONF_CHANNELS,
     CONF_KEEP_INPUTS,
     CONF_ON_WAIT,
@@ -86,9 +87,15 @@ def _device_fields(values: dict[str, Any]) -> dict[Any, Any]:
     remote = vol.Optional(
         CONF_REMOTE, description={"suggested_value": values.get(CONF_REMOTE)}
     )
+    cast = vol.Optional(
+        CONF_CAST, description={"suggested_value": values.get(CONF_CAST)}
+    )
     return {
         tv: sel.EntitySelector(sel.EntitySelectorConfig(domain="media_player")),
         remote: sel.EntitySelector(sel.EntitySelectorConfig(domain="remote")),
+        cast: sel.EntitySelector(
+            sel.EntitySelectorConfig(domain="media_player", integration="cast")
+        ),
     }
 
 
