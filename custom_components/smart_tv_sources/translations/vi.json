@@ -6,13 +6,35 @@
         "description": "Bật TV trước khi tiếp tục để tự tìm được kênh và app.",
         "data": {
           "name": "Tên TV ảo",
-          "tv": "TV thật",
+          "tv": "TV thật (hoặc Android box)",
           "remote": "Điều khiển (remote) của TV",
           "cast": "Google Cast của TV"
         },
         "data_description": {
+          "tv": "TV thường không thông minh: chọn Android box đang cắm vào TV, rồi mở mục TV thường bên dưới.",
           "remote": "Chỉ cần khi có kênh phải bấm phím số.",
           "cast": "Không bắt buộc. Giúp nhận ra app vừa mở bằng điều khiển (như YouTube), và chờ app cũ đóng hẳn rồi mới bấm số kênh."
+        },
+        "sections": {
+          "plain_tv": {
+            "name": "TV thường (ổ cắm đo điện + hồng ngoại)",
+            "description": "Dành cho TV không thông minh, bật/tắt bằng điều khiển hồng ngoại. TV và box sẽ bật/tắt theo nhau. TV thông minh thì bỏ trống.",
+            "data": {
+              "power_sensor": "Cảm biến công suất của ổ cắm TV",
+              "ir_remote": "Broadlink trong phòng",
+              "ir_code": "Mã nút nguồn",
+              "learn": "Học mã nút nguồn từ điều khiển TV",
+              "on_watts": "TV coi là bật khi trên",
+              "confirm_wait": "Chờ ổ cắm báo thay đổi"
+            },
+            "data_description": {
+              "power_sensor": "Ổ cắm chỉ cắm riêng TV, không cắm chung box. Component chỉ đọc số đo, không ngắt điện.",
+              "ir_code": "Mã Broadlink (base64 hoặc hex). Chưa có thì bật mục học mã bên dưới.",
+              "learn": "Bấm Gửi rồi bấm nút nguồn trên điều khiển TV. Xong sẽ quay lại trang này và mã tự điền vào ô.",
+              "on_watts": "Đặt giữa mức lúc chờ và lúc đang xem.",
+              "confirm_wait": "Phải dài hơn thời gian ổ cắm báo số mới. Hết thời gian mà công suất chưa đổi thì phát lại một lần."
+            }
+          }
         }
       },
       "sources": {
@@ -44,16 +66,27 @@
             }
           }
         }
+      },
+      "learning": {
+        "title": "Học mã nút nguồn"
       }
     },
     "error": {
       "bad_line": "Dòng này sai hoặc bị trùng tên: {line}",
       "need_remote": "Có kênh phải bấm phím nên cần chọn điều khiển của TV.",
       "empty": "Thêm ít nhất một kênh hoặc app.",
-      "own_tv": "Hãy chọn TV thật, không chọn TV ảo."
+      "own_tv": "Hãy chọn TV thật, không chọn TV ảo.",
+      "plain_incomplete": "TV thường cần đủ cảm biến công suất, Broadlink và mã nút nguồn. Không dùng thì bỏ trống cả ba.",
+      "bad_code": "Mã nút nguồn không phải mã hồng ngoại Broadlink.",
+      "need_broadlink": "Chọn Broadlink trước khi học mã.",
+      "no_signal": "Không nhận được tín hiệu trong 30 giây. Chĩa điều khiển thẳng vào cục Broadlink rồi học lại.",
+      "learn_failed": "Không kết nối được cục Broadlink. Kiểm tra rồi học lại."
     },
     "abort": {
       "already_configured": "TV này đã được thêm."
+    },
+    "progress": {
+      "press_power": "Chĩa điều khiển TV vào cục Broadlink, cách 5–10 cm, rồi bấm nút nguồn một lần. Chờ tối đa 30 giây."
     }
   },
   "options": {
@@ -62,7 +95,7 @@
         "title": "Kênh và app",
         "description": "Danh sách nguồn hiện theo đúng thứ tự: kênh, app, rồi đến đầu vào. Không thấy mục TV tìm thấy thì bật TV rồi mở lại trang này.",
         "data": {
-          "tv": "TV thật",
+          "tv": "TV thật (hoặc Android box)",
           "remote": "Điều khiển (remote) của TV",
           "cast": "Google Cast của TV",
           "channels": "Kênh",
@@ -72,6 +105,7 @@
           "keep_inputs": "Giữ các đầu vào sẵn có của TV (HDMI...)"
         },
         "data_description": {
+          "tv": "TV thường không thông minh: chọn Android box đang cắm vào TV, rồi mở mục TV thường bên dưới.",
           "remote": "Chỉ cần khi có kênh phải bấm phím số.",
           "cast": "Không bắt buộc. Giúp nhận ra app vừa mở bằng điều khiển (như YouTube), và chờ app cũ đóng hẳn rồi mới bấm số kênh.",
           "channels": "Mỗi dòng một kênh: Tên = số kênh trong app xem truyền hình. Ví dụ: VTV1 = 1. Có thể ghi tên phím, cách nhau bằng dấu phẩy.",
@@ -79,6 +113,25 @@
           "found_channels": "Mở thẳng kênh, không cần bấm phím số."
         },
         "sections": {
+          "plain_tv": {
+            "name": "TV thường (ổ cắm đo điện + hồng ngoại)",
+            "description": "Dành cho TV không thông minh, bật/tắt bằng điều khiển hồng ngoại. TV và box sẽ bật/tắt theo nhau. TV thông minh thì bỏ trống.",
+            "data": {
+              "power_sensor": "Cảm biến công suất của ổ cắm TV",
+              "ir_remote": "Broadlink trong phòng",
+              "ir_code": "Mã nút nguồn",
+              "learn": "Học mã nút nguồn từ điều khiển TV",
+              "on_watts": "TV coi là bật khi trên",
+              "confirm_wait": "Chờ ổ cắm báo thay đổi"
+            },
+            "data_description": {
+              "power_sensor": "Ổ cắm chỉ cắm riêng TV, không cắm chung box. Component chỉ đọc số đo, không ngắt điện.",
+              "ir_code": "Mã Broadlink (base64 hoặc hex). Chưa có thì bật mục học mã bên dưới.",
+              "learn": "Bấm Gửi rồi bấm nút nguồn trên điều khiển TV. Xong sẽ quay lại trang này và mã tự điền vào ô.",
+              "on_watts": "Đặt giữa mức lúc chờ và lúc đang xem.",
+              "confirm_wait": "Phải dài hơn thời gian ổ cắm báo số mới. Hết thời gian mà công suất chưa đổi thì phát lại một lần."
+            }
+          },
           "advanced": {
             "name": "Nâng cao",
             "data": {
@@ -92,13 +145,24 @@
             }
           }
         }
+      },
+      "learning": {
+        "title": "Học mã nút nguồn"
       }
     },
     "error": {
       "bad_line": "Dòng này sai hoặc bị trùng tên: {line}",
       "need_remote": "Có kênh phải bấm phím nên cần chọn điều khiển của TV.",
       "empty": "Thêm ít nhất một kênh hoặc app.",
-      "own_tv": "Hãy chọn TV thật, không chọn TV ảo."
+      "own_tv": "Hãy chọn TV thật, không chọn TV ảo.",
+      "plain_incomplete": "TV thường cần đủ cảm biến công suất, Broadlink và mã nút nguồn. Không dùng thì bỏ trống cả ba.",
+      "bad_code": "Mã nút nguồn không phải mã hồng ngoại Broadlink.",
+      "need_broadlink": "Chọn Broadlink trước khi học mã.",
+      "no_signal": "Không nhận được tín hiệu trong 30 giây. Chĩa điều khiển thẳng vào cục Broadlink rồi học lại.",
+      "learn_failed": "Không kết nối được cục Broadlink. Kiểm tra rồi học lại."
+    },
+    "progress": {
+      "press_power": "Chĩa điều khiển TV vào cục Broadlink, cách 5–10 cm, rồi bấm nút nguồn một lần. Chờ tối đa 30 giây."
     }
   }
 }

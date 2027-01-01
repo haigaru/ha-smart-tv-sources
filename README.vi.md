@@ -16,6 +16,7 @@ Thêm kênh truyền hình và app vào danh sách nguồn (source) của TV tro
 - TV đang tắt vẫn chọn được: tự bật TV, chờ, rồi mới mở kênh
 - Chọn kênh khác hoặc tắt TV giữa chừng thì bỏ lượt đang chạy
 - Giữ được các đầu vào HDMI sẵn có
+- Dùng được với **TV thường, không thông minh** nhờ ổ cắm đo điện và Broadlink
 - App Nhà của iPhone hiện nguồn đúng thứ tự bạn khai báo
 
 Danh sách tự tìm hoạt động với TV Sony (tích hợp Sony Bravia TV). TV khác vẫn dùng được bằng cách gõ tay, nếu tích hợp của TV hỗ trợ mở app bằng `play_media`.
@@ -54,6 +55,19 @@ VTV12 = 12
 Số kênh là số trong app xem truyền hình. Mặc định component mở **TiviMate** trên TV Sony rồi bấm số; dùng app khác thì đổi mã ở mục **Nâng cao**.
 
 App truyền hình đã mở qua TV ảo thì lần sau chỉ bấm số, không mở lại. TV không báo đang mở app nào, nên nếu bạn chuyển sang app khác bằng điều khiển thì chọn lại app truyền hình trong danh sách một lần.
+
+## TV thường (không thông minh)
+
+Dành cho TV bật/tắt bằng điều khiển hồng ngoại, có cắm Android box và không có HDMI-CEC. Cần một **ổ cắm đo điện** cho TV và một cục **Broadlink** chiếu tới được TV.
+
+1. Chỉ cắm riêng TV vào ổ đo điện. Component chỉ đọc số đo, không ngắt điện.
+2. Chọn Android box ở ô TV thật, rồi mở mục **TV thường**.
+3. Chọn cảm biến công suất và Broadlink, bật **Học mã nút nguồn** rồi bấm Gửi, sau đó bấm nút nguồn trên điều khiển TV.
+
+TV và box sẽ bật/tắt theo nhau, dùng điều khiển nào cũng được. Mã chỉ được phát khi hai bên lệch nhau nên TV không bị ngược, và được phát lại một lần nếu công suất không đổi.
+
+- Nên chọn ổ cắm báo thay đổi trong vài giây, và đặt thời gian chờ dài hơn mức đó.
+- Bật TV để box bật theo chỉ được khi Home Assistant còn kết nối với box lúc ngủ. Có box rớt mạng khi ngủ, lúc đó phải bật bằng điều khiển của box.
 
 ## Dùng với HomeKit
 

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import logging
 from time import monotonic
 from typing import Any
 
@@ -28,12 +29,15 @@ from homeassistant.const import (
     STATE_UNKNOWN,
 )
 from homeassistant.core import (
+    CoreState,
     Event,
     EventStateChangedData,
     HomeAssistant,
     State,
     callback,
 )
+from homeassistant.exceptions import HomeAssistantError
+from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.entity_component import async_update_entity
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
@@ -48,13 +52,17 @@ from .const import (
     CONF_CHANNELS,
     CONF_KEEP_INPUTS,
     CONF_ON_WAIT,
+    CONF_POWER_SENSOR,
     CONF_REMOTE,
     CONF_TUNER_APP,
     CONF_TV,
     DEFAULTS,
     DOMAIN,
 )
+from .panel import Panel
 from .sources import is_address, keys, parse
+
+_LOGGER = logging.getLogger(__name__)
 
 FORWARDED = (
     Feature.TURN_ON
@@ -91,8 +99,8 @@ class _Superseded(Exception):
 
 
 class _TVMemory(ExtraStoredData):
-    def __init__(self, inputs: list[str], features: int) -> None:
-        self.data = {"inputs": inputs, "features": features}
+    def __init__(self, inputs: list[str], features: int, box_on: bool | None) -> None:
+        self.data = {"inputs": inputs, "features": features, "box_on": box_on}
 
     def as_dict(self) -> dict[str, Any]:
         return self.data
@@ -123,6 +131,10 @@ class SmartTV(RestoreEntity, MediaPlayerEntity):
         self._app_left: float | None = None  # lúc app cũ (theo Cast) vừa đóng
         self._run = 0
         self._busy = False
+        # Chỉ có với TV thường: TV thật ở trên khi đó là Android box cắm vào TV.
+        self._panel: Panel | None = None
+        # Box hay rớt mạng khi ngủ, nên nhớ lần bật/tắt thật cuối cùng.
+        self._box_on: bool | None = None
         self._attr_unique_id = entry.entry_id
         self._attr_device_info = DeviceInfo(
             identifiers={(DOMAIN, entry.entry_id)}, name=entry.title
@@ -136,7 +148,15 @@ class SmartTV(RestoreEntity, MediaPlayerEntity):
             data = stored.as_dict()
             self._inputs = data["inputs"]
             self._features = Feature(data["features"])
+            self._box_on = data.get("box_on")
         self._remember()
+        if self._opt.get(CONF_POWER_SENSOR):
+            if (on := self._box_state()) is not None:
+                self._box_on = on
+            self._panel = Panel(
+                self.hass, self._opt, self.async_write_ha_state, self._panel_switched
+            )
+            self.async_on_remove(self._panel.start())
         self.async_on_remove(
             async_track_state_change_event(self.hass, self._tv, self._tv_changed)
         )
@@ -154,7 +174,7 @@ class SmartTV(RestoreEntity, MediaPlayerEntity):
 
     @property
     def extra_restore_state_data(self) -> ExtraStoredData:
-        return _TVMemory(self._inputs, int(self._features))
+        return _TVMemory(self._inputs, int(self._features), self._box_on)
 
     def _remember(self) -> None:
         state = self.hass.states.get(self._tv)
@@ -177,7 +197,40 @@ class SmartTV(RestoreEntity, MediaPlayerEntity):
             ):
                 self._selected = None  # có người đổi đầu vào bằng điều khiển
                 self._tuner_ready = None
+        self._follow_box()
         self.async_write_ha_state()
+
+    # --- TV thường và box bật/tắt theo nhau ---
+
+    def _box_state(self) -> bool | None:
+        """None khi box mất kết nối: không biết đang bật hay tắt."""
+        state = self.hass.states.get(self._tv)
+        if state is None or state.state in (STATE_UNAVAILABLE, STATE_UNKNOWN):
+            return None
+        return state.state not in NOT_ON
+
+    @callback
+    def _follow_box(self) -> None:
+        on = self._box_state()
+        if self._panel is None or on is None or on == self._box_on:
+            return
+        known = self._box_on is not None
+        self._box_on = on
+        # HA đang khởi động thì chỉ ghi nhận, tránh tự bật TV.
+        if known and self.hass.state is CoreState.running:
+            self._panel.request(on)
+
+    @callback
+    def _panel_switched(self, on: bool) -> None:
+        """Có người bật/tắt TV bằng điều khiển của TV."""
+        if self._box_state() != on:
+            self.hass.async_create_task(self._switch_box(on))
+
+    async def _switch_box(self, on: bool) -> None:
+        try:
+            await self._call("turn_on" if on else "turn_off")
+        except HomeAssistantError as err:
+            _LOGGER.warning("Không bật/tắt được %s: %s", self._tv, err)
 
     @staticmethod
     def _app_of(state: State | None) -> str | None:
@@ -218,6 +271,8 @@ class SmartTV(RestoreEntity, MediaPlayerEntity):
 
     @property
     def available(self) -> bool:
+        if self._panel and self._panel.is_on is not None:
+            return True
         state = self.hass.states.get(self._tv)
         return state is not None and state.state != STATE_UNAVAILABLE
 
@@ -228,6 +283,11 @@ class SmartTV(RestoreEntity, MediaPlayerEntity):
 
     @property
     def state(self) -> MediaPlayerState | None:
+        panel_on = self._panel.is_on if self._panel else None
+        if panel_on is False:
+            return MediaPlayerState.OFF
+        if panel_on and not self._box_state():
+            return MediaPlayerState.ON
         state = self.hass.states.get(self._tv)
         try:
             return MediaPlayerState(state.state) if state else None
@@ -236,7 +296,10 @@ class SmartTV(RestoreEntity, MediaPlayerEntity):
 
     @property
     def supported_features(self) -> Feature:
-        return (self._features & FORWARDED) | Feature.SELECT_SOURCE
+        features = (self._features & FORWARDED) | Feature.SELECT_SOURCE
+        if self._panel:
+            features |= Feature.TURN_ON | Feature.TURN_OFF
+        return features
 
     @property
     def source_list(self) -> list[str]:
@@ -320,6 +383,9 @@ class SmartTV(RestoreEntity, MediaPlayerEntity):
                 await self._sleep(left, run)
 
     async def _press(self, buttons: list[str], run: int) -> None:
+        entity = er.async_get(self.hass).async_get(self._opt[CONF_REMOTE])
+        if entity and entity.platform == "androidtv_remote":  # phím số là "1", không "Num1"
+            buttons = [key.removeprefix("Num") for key in buttons]
         for index, key in enumerate(buttons):
             if index:
                 await self._sleep(KEY_GAP, run)
@@ -333,6 +399,8 @@ class SmartTV(RestoreEntity, MediaPlayerEntity):
 
     async def _ensure_on(self, run: int) -> bool:
         """Bật TV nếu đang tắt. Trả về True nếu vừa phải bật."""
+        if self._panel:
+            self._panel.request(True)
         if not self._is_off():
             return False
         await self._call("turn_on")
@@ -372,6 +440,8 @@ class SmartTV(RestoreEntity, MediaPlayerEntity):
         )
 
     async def async_turn_on(self) -> None:
+        if self._panel:
+            self._panel.request(True)
         await self._call("turn_on")
 
     async def async_turn_off(self) -> None:
@@ -380,6 +450,8 @@ class SmartTV(RestoreEntity, MediaPlayerEntity):
         self._selected = None
         self._tuner_ready = None
         self.async_write_ha_state()
+        if self._panel:
+            self._panel.request(False)
         await self._call("turn_off")
 
     async def async_set_volume_level(self, volume: float) -> None:

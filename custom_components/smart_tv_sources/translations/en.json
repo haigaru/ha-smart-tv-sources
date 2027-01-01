@@ -6,13 +6,35 @@
         "description": "Turn the TV on first so its channels and apps can be found.",
         "data": {
           "name": "Name of the virtual TV",
-          "tv": "Real TV",
+          "tv": "Real TV (or Android box)",
           "remote": "TV remote",
           "cast": "The TV's Google Cast entity"
         },
         "data_description": {
+          "tv": "For a regular, non-smart TV: select the Android box connected to it, then open the Regular TV section below.",
           "remote": "Only needed for channels that are tuned with number keys.",
           "cast": "Optional. Detects apps opened with the remote (such as YouTube), and waits until the previous app has closed before sending number keys."
+        },
+        "sections": {
+          "plain_tv": {
+            "name": "Regular TV (power-metering plug + infrared)",
+            "description": "For a non-smart TV that is switched with an infrared remote. The TV and the box turn on and off together. Leave empty for a smart TV.",
+            "data": {
+              "power_sensor": "Power sensor of the TV's plug",
+              "ir_remote": "Broadlink in the room",
+              "ir_code": "Power button code",
+              "learn": "Learn the power button from the TV remote",
+              "on_watts": "TV counts as on above",
+              "confirm_wait": "Wait for the plug to report a change"
+            },
+            "data_description": {
+              "power_sensor": "Plug in only the TV, not the box. The plug is only read, never switched.",
+              "ir_code": "Broadlink code (base64 or hex). If you do not have one, turn on learning below.",
+              "learn": "Submit, then press the power button on the TV remote. This page comes back with the code filled in.",
+              "on_watts": "Choose a value between standby and normal use.",
+              "confirm_wait": "Must be longer than the plug takes to report. If the power has not changed by then, the code is sent once more."
+            }
+          }
         }
       },
       "sources": {
@@ -44,16 +66,27 @@
             }
           }
         }
+      },
+      "learning": {
+        "title": "Learn the power button"
       }
     },
     "error": {
       "bad_line": "This line is invalid or its name is used twice: {line}",
       "need_remote": "Some channels need number keys, so select the TV remote.",
       "empty": "Add at least one channel or app.",
-      "own_tv": "Select the real TV, not a virtual one."
+      "own_tv": "Select the real TV, not a virtual one.",
+      "plain_incomplete": "A regular TV needs a power sensor, a Broadlink and a power button code. Leave all three empty if not used.",
+      "bad_code": "The power button code is not a Broadlink infrared code.",
+      "need_broadlink": "Select a Broadlink before learning.",
+      "no_signal": "No signal within 30 seconds. Point the remote straight at the Broadlink and try again.",
+      "learn_failed": "Could not reach the Broadlink. Check it and try again."
     },
     "abort": {
       "already_configured": "This TV has already been added."
+    },
+    "progress": {
+      "press_power": "Point the TV remote at the Broadlink from 5–10 cm away and press the power button once. Waits up to 30 seconds."
     }
   },
   "options": {
@@ -62,7 +95,7 @@
         "title": "Channels and apps",
         "description": "Sources are listed in this order: channels, apps, then inputs. If nothing found on the TV is offered, turn the TV on and reopen this page.",
         "data": {
-          "tv": "Real TV",
+          "tv": "Real TV (or Android box)",
           "remote": "TV remote",
           "cast": "The TV's Google Cast entity",
           "channels": "Channels",
@@ -72,6 +105,7 @@
           "keep_inputs": "Keep the TV's own inputs (HDMI...)"
         },
         "data_description": {
+          "tv": "For a regular, non-smart TV: select the Android box connected to it, then open the Regular TV section below.",
           "remote": "Only needed for channels that are tuned with number keys.",
           "cast": "Optional. Detects apps opened with the remote (such as YouTube), and waits until the previous app has closed before sending number keys.",
           "channels": "One per line: Name = channel number in the live TV app. Example: VTV1 = 1. Key names separated by commas also work.",
@@ -79,6 +113,25 @@
           "found_channels": "Opened directly, without number keys."
         },
         "sections": {
+          "plain_tv": {
+            "name": "Regular TV (power-metering plug + infrared)",
+            "description": "For a non-smart TV that is switched with an infrared remote. The TV and the box turn on and off together. Leave empty for a smart TV.",
+            "data": {
+              "power_sensor": "Power sensor of the TV's plug",
+              "ir_remote": "Broadlink in the room",
+              "ir_code": "Power button code",
+              "learn": "Learn the power button from the TV remote",
+              "on_watts": "TV counts as on above",
+              "confirm_wait": "Wait for the plug to report a change"
+            },
+            "data_description": {
+              "power_sensor": "Plug in only the TV, not the box. The plug is only read, never switched.",
+              "ir_code": "Broadlink code (base64 or hex). If you do not have one, turn on learning below.",
+              "learn": "Submit, then press the power button on the TV remote. This page comes back with the code filled in.",
+              "on_watts": "Choose a value between standby and normal use.",
+              "confirm_wait": "Must be longer than the plug takes to report. If the power has not changed by then, the code is sent once more."
+            }
+          },
           "advanced": {
             "name": "Advanced",
             "data": {
@@ -92,13 +145,24 @@
             }
           }
         }
+      },
+      "learning": {
+        "title": "Learn the power button"
       }
     },
     "error": {
       "bad_line": "This line is invalid or its name is used twice: {line}",
       "need_remote": "Some channels need number keys, so select the TV remote.",
       "empty": "Add at least one channel or app.",
-      "own_tv": "Select the real TV, not a virtual one."
+      "own_tv": "Select the real TV, not a virtual one.",
+      "plain_incomplete": "A regular TV needs a power sensor, a Broadlink and a power button code. Leave all three empty if not used.",
+      "bad_code": "The power button code is not a Broadlink infrared code.",
+      "need_broadlink": "Select a Broadlink before learning.",
+      "no_signal": "No signal within 30 seconds. Point the remote straight at the Broadlink and try again.",
+      "learn_failed": "Could not reach the Broadlink. Check it and try again."
+    },
+    "progress": {
+      "press_power": "Point the TV remote at the Broadlink from 5–10 cm away and press the power button once. Waits up to 30 seconds."
     }
   }
 }

@@ -12,6 +12,12 @@ CONF_TUNER_APP = "tuner_app"
 CONF_ON_WAIT = "on_wait"
 CONF_APP_WAIT = "app_wait"
 CONF_APP_WAIT_COLD = "app_wait_cold"
+# TV thường: cả ba mục đầu phải có đủ, không thì bỏ trống hết
+CONF_POWER_SENSOR = "power_sensor"
+CONF_IR_REMOTE = "ir_remote"
+CONF_IR_CODE = "ir_code"
+CONF_ON_WATTS = "on_watts"
+CONF_CONFIRM_WAIT = "confirm_wait"
 
 DEFAULTS = {
     CONF_CHANNELS: "",
@@ -22,4 +28,6 @@ DEFAULTS = {
     CONF_ON_WAIT: 3,
     CONF_APP_WAIT: 5,
     CONF_APP_WAIT_COLD: 10,
+    CONF_ON_WATTS: 10,
+    CONF_CONFIRM_WAIT: 30,
 }

@@ -310,6 +310,7 @@ async def test_cast_ignored_while_tv_off(hass, waits, log):
 # --- Form ---
 
 ADV = {k: DEFAULTS[k] for k in ("tuner_app", "on_wait", "app_wait", "app_wait_cold")}
+NO_PLAIN = {"learn": False, "on_watts": 10, "confirm_wait": 15}
 
 
 class FakeTV(MediaPlayerEntity):
@@ -336,7 +337,7 @@ async def test_flow_with_discovery(hass, waits):
     await hass.data["entity_components"]["media_player"].async_add_entities([FakeTV()])
     flow = await hass.config_entries.flow.async_init(DOMAIN, context={"source": "user"})
     flow = await hass.config_entries.flow.async_configure(
-        flow["flow_id"], {"name": "TV bếp", "tv": TV}
+        flow["flow_id"], {"name": "TV bếp", "tv": TV, "plain_tv": NO_PLAIN}
     )
     assert flow["step_id"] == "sources"
     assert {"found_apps", "found_channels"} <= {str(k) for k in flow["data_schema"].schema}
@@ -363,7 +364,7 @@ async def test_flow_with_discovery(hass, waits):
     assert "found_apps" not in {str(k) for k in form["data_schema"].schema}
     form = await hass.config_entries.options.async_configure(
         form["flow_id"],
-        {"tv": TV, "remote": REMOTE, "channels": "VTV1 = 1", "keep_inputs": True, "advanced": ADV},
+        {"tv": TV, "remote": REMOTE, "channels": "VTV1 = 1", "keep_inputs": True, "advanced": ADV, "plain_tv": NO_PLAIN},
     )
     assert form["type"] == "create_entry"
     await hass.async_block_till_done()
@@ -375,7 +376,7 @@ async def test_cannot_pick_itself(hass, waits, log):
     await setup(hass)
     flow = await hass.config_entries.flow.async_init(DOMAIN, context={"source": "user"})
     flow = await hass.config_entries.flow.async_configure(
-        flow["flow_id"], {"name": "x", "tv": E}
+        flow["flow_id"], {"name": "x", "tv": E, "plain_tv": NO_PLAIN}
     )
     assert flow["errors"] == {"tv": "own_tv"}
 

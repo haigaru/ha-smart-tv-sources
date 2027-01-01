@@ -16,6 +16,7 @@ Adds TV channels and apps to the source list of a TV in Home Assistant. Pick a c
 - Works while the TV is off: turns it on, waits, then opens the channel
 - Picking another source or turning the TV off cancels the one in progress
 - Keeps the TV's own HDMI inputs
+- Supports **regular, non-smart TVs** with a power-metering plug and a Broadlink
 - The iPhone Home app lists sources in the order you entered them
 
 Finding channels and apps works with Sony TVs (Sony Bravia TV integration). Other TVs work with typed entries if their integration can open apps with `play_media`.
@@ -54,6 +55,19 @@ VTV12 = 12
 The number is the channel number in your live TV app. By default **TiviMate** on a Sony TV is opened before the number is sent; change the app ID under **Advanced** if you use another app.
 
 Once the live TV app has been opened through the virtual TV, only the number is sent. TVs do not report the open app, so if you switched to another app with the TV remote, pick the live TV app from the list once.
+
+## Regular (non-smart) TV
+
+For a TV that is switched with an infrared remote and has an Android box connected, without HDMI-CEC. You need a **power-metering plug** for the TV and a **Broadlink** that can see it.
+
+1. Plug only the TV into the metering plug. The plug is only read, never switched off.
+2. Select the Android box as the real TV, then open the **Regular TV** section.
+3. Select the power sensor and the Broadlink, turn on **Learn the power button** and submit, then press the power button on the TV remote.
+
+The TV and the box then turn on and off together, whichever remote is used. The code is sent only when the two differ, so the TV does not end up reversed, and it is sent once more if the power does not change.
+
+- Choose a plug that reports changes within a few seconds, and set the wait longer than that.
+- Turning the box on from the TV only works if Home Assistant can still reach the box while it sleeps. Some boxes drop off the network; turn those on with the box remote.
 
 ## HomeKit
 

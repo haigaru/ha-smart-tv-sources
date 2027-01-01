@@ -1,7 +1,7 @@
 {
   "domain": "smart_tv_sources",
   "name": "Smart TV Sources",
-  "after_dependencies": ["homekit"],
+  "after_dependencies": ["broadlink", "homekit"],
   "codeowners": ["@haigaru"],
   "config_flow": true,
   "dependencies": [],
@@ -10,5 +10,5 @@
   "iot_class": "calculated",
   "issue_tracker": "https://github.com/haigaru/ha-smart-tv-sources/issues",
   "requirements": [],
-  "version": "1.2.0"
+  "version": "1.3.0"
 }
