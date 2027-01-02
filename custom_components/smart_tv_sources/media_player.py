@@ -199,6 +199,10 @@ class SmartTV(RestoreEntity, MediaPlayerEntity):
             ):
                 self._selected = None  # có người đổi đầu vào bằng điều khiển
                 self._tuner_ready = None
+            # Cast hay báo app trước khi TV báo đã bật, nên lúc TV bật phải xem lại.
+            if new.state not in NOT_ON and (old is None or old.state in NOT_ON):
+                if app := self._cast_app():
+                    self._show_cast_app(app)
         self._follow_box()
         self.async_write_ha_state()
 

@@ -305,6 +305,9 @@ async def test_cast_ignored_while_tv_off(hass, waits, log):
     cast(hass, "YouTube")
     await hass.async_block_till_done()
     assert source(hass) is None
+    tv(hass)  # TV báo bật sau Cast
+    await hass.async_block_till_done()
+    assert source(hass) == "YouTube"
 
 
 # --- Form ---
